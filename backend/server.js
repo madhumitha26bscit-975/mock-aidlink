@@ -85,6 +85,18 @@ function handleApi(req, res, urlObj) {
     return true;
   }
 
+  if (pathname === '/api/admin/overview' && method === 'GET') {
+    const stats = {
+      users: db.prepare('SELECT COUNT(*) AS count FROM users').get().count,
+      resources: db.prepare('SELECT COUNT(*) AS count FROM legal_resources').get().count,
+      requests: db.prepare('SELECT COUNT(*) AS count FROM aid_requests').get().count,
+      organisations: db.prepare('SELECT COUNT(*) AS count FROM aid_directory').get().count
+    };
+    const activities = db.prepare('SELECT * FROM activity_logs ORDER BY id DESC LIMIT 20').all();
+    sendJson(res, 200, { stats, activities });
+    return true;
+  }
+
   if (pathname === '/api/stats' && method === 'GET') {
     const categories = db.prepare('SELECT COUNT(*) AS count FROM legal_categories').get().count;
     const resources = db.prepare('SELECT COUNT(*) AS count FROM legal_resources').get().count;

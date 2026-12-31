@@ -105,6 +105,14 @@ function initDatabase() {
       email TEXT NOT NULL,
       website TEXT NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS activity_logs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      action TEXT NOT NULL,
+      details TEXT NOT NULL,
+      actor TEXT NOT NULL DEFAULT 'System',
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
   `);
 
   const dirCols = db.prepare('PRAGMA table_info(aid_directory)').all().map(c => c.name);
@@ -262,6 +270,13 @@ function initDatabase() {
   const updateDetail = db.prepare("UPDATE aid_directory SET address = ?, services = ? WHERE name = ? AND (address = '' OR address IS NULL)");
   for (const [name, address, services] of orgDetails) {
     updateDetail.run(address, services, name);
+  }
+  const logCount = db.prepare('SELECT COUNT(*) AS count FROM activity_logs').get().count;
+  if (logCount === 0) {
+    const insertLog = db.prepare('INSERT INTO activity_logs (action, details, actor) VALUES (?, ?, ?)');
+    insertLog.run('System Initialized', 'Aidlink database seeded with initial legal guides, lawyers, and directory.', 'System');
+    insertLog.run('Aid Request Received', 'Consumer Protection request submitted by Arjun Verma.', 'Arjun Verma');
+    insertLog.run('Aid Request Received', 'High-urgency Labor & Employment request submitted by Kavitha R.', 'Kavitha R.');
   }
 }
 
