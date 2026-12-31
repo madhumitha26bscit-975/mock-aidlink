@@ -84,7 +84,28 @@
   <main class="section">
     <div class="container">
       <div class="toolbar">
-        <input type="text" id="dirSearch" placeholder="Search by name, city, or focus area (e.g. NALSA, Chennai, women)..." />
+        <input type="text" id="dirSearch" placeholder="Keyword (e.g. NALSA, mediation, rights)..." />
+        <select id="locationFilter">
+          <option value="all">All Locations</option>
+          <option value="Chennai">Chennai</option>
+          <option value="Coimbatore">Coimbatore</option>
+          <option value="Mumbai">Mumbai</option>
+          <option value="Bengaluru">Bengaluru</option>
+          <option value="New Delhi">New Delhi</option>
+          <option value="Hyderabad">Hyderabad</option>
+          <option value="Pan India">Pan India</option>
+        </select>
+        <select id="categoryFilter">
+          <option value="all">All Categories</option>
+          <option value="Women">Women &amp; Child Safety</option>
+          <option value="Labor">Labor &amp; Employment</option>
+          <option value="Cyber">Cyber &amp; Digital Law</option>
+          <option value="Consumer">Consumer Protection</option>
+          <option value="Property">Property &amp; Housing</option>
+          <option value="Fundamental">Fundamental Rights</option>
+          <option value="legal aid">Free Legal Aid</option>
+        </select>
+        <button id="clearSearchBtn" class="btn btn-outline btn-sm">Reset</button>
       </div>
       <div class="filter-pills" id="typePills">
         <button class="filter-pill active" data-type="all">All Organisations</button>
@@ -93,6 +114,9 @@
         <button class="filter-pill" data-type="Legal Organisation">Legal Organisations</button>
       </div>
       <div class="card-grid" id="directoryGrid"></div>
+
+      <h2 style="color:var(--blue-900);margin:44px 0 18px;font-size:1.5rem;">Matching Pro Bono Lawyers</h2>
+      <div class="card-grid" id="matchingLawyersGrid"></div>
     </div>
   </main>
 
