@@ -19,3 +19,15 @@
 npm start
 ```
 Then open `http://localhost:3000` in your browser.
+
+## MySQL Database Setup (Optional)
+Aidlink uses built-in SQLite by default so it runs immediately with zero setup. To connect to MySQL:
+1. Copy `.env.example` to `.env` and set `DB_CLIENT=mysql` with your MySQL credentials.
+2. Import the schema:
+   ```bash
+   mysql -u root -p < backend/mysql_schema.sql
+   ```
+3. Install `mysql2`:
+   ```bash
+   npm install mysql2
+   ```
