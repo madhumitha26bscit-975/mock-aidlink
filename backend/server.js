@@ -120,6 +120,26 @@ function handleApi(req, res, urlObj) {
     return true;
   }
 
+  if (pathname === '/api/directory' && method === 'GET') {
+    const orgType = urlObj.searchParams.get('type');
+    const q = urlObj.searchParams.get('q');
+    let query = 'SELECT * FROM aid_directory WHERE 1=1';
+    const params = [];
+    if (orgType && orgType !== 'all') {
+      query += ' AND org_type = ?';
+      params.push(orgType);
+    }
+    if (q) {
+      query += ' AND (name LIKE ? OR location LIKE ? OR focus_area LIKE ?)';
+      const pattern = `%${q}%`;
+      params.push(pattern, pattern, pattern);
+    }
+    query += ' ORDER BY id ASC';
+    const rows = db.prepare(query).all(...params);
+    sendJson(res, 200, rows);
+    return true;
+  }
+
   if (pathname === '/api/dashboard' && method === 'GET') {
     const stats = {
       categories: db.prepare('SELECT COUNT(*) AS count FROM legal_categories').get().count,

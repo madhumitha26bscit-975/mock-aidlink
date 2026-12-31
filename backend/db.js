@@ -92,6 +92,17 @@ function initDatabase() {
       plain_explanation TEXT NOT NULL,
       key_takeaway TEXT NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS aid_directory (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      org_type TEXT NOT NULL,
+      location TEXT NOT NULL,
+      focus_area TEXT NOT NULL,
+      phone TEXT NOT NULL,
+      email TEXT NOT NULL,
+      website TEXT NOT NULL
+    );
   `);
 
   // Safe migration for existing databases created before mobile/location columns
@@ -205,6 +216,25 @@ function initDatabase() {
     ];
     for (const r of rights) {
       insertRight.run(...r);
+    }
+  }
+  const dirCount = db.prepare('SELECT COUNT(*) AS count FROM aid_directory').get().count;
+  if (dirCount === 0) {
+    const insertDir = db.prepare(
+      'INSERT INTO aid_directory (name, org_type, location, focus_area, phone, email, website) VALUES (?, ?, ?, ?, ?, ?, ?)'
+    );
+    const entries = [
+      ['National Legal Services Authority (NALSA)', 'Legal Aid Centre', 'New Delhi', 'Free legal aid, Lok Adalats, and victim compensation', '15100', 'nalsa-dla@nic.in', 'https://nalsa.gov.in'],
+      ['Tamil Nadu State Legal Services Authority', 'Legal Aid Centre', 'Chennai, TN', 'Statewide free legal representation and mediation', '044-25342441', 'tnslsa@tn.gov.in', 'https://tnslsa.tn.gov.in'],
+      ['District Legal Services Authority — Coimbatore', 'Legal Aid Centre', 'Coimbatore, TN', 'Local legal aid clinics, family mediation, court support', '0422-2214620', 'dlsacbe@tn.gov.in', 'https://districts.ecourts.gov.in'],
+      ['Human Rights Law Network (HRLN)', 'NGO', 'Pan India', 'Human rights litigation, women safety, and labor justice', '011-24374501', 'contact@hrln.org', 'https://hrln.org'],
+      ['Majlis Legal Centre', 'NGO', 'Mumbai, MH', 'Women and child rights advocacy and free legal counsel', '022-26661252', 'majlislaw@gmail.com', 'https://majlislaw.com'],
+      ['Commonwealth Human Rights Initiative (CHRI)', 'NGO', 'New Delhi', 'Police reforms, RTI awareness, and access to justice', '011-43180200', 'info@humanrightsinitiative.org', 'https://humanrightsinitiative.org'],
+      ['Bar Council of India', 'Legal Organisation', 'New Delhi', 'Legal profession regulation and legal education standards', '011-49225000', 'info@barcouncilofindia.org', 'https://barcouncilofindia.org'],
+      ['Vidhi Centre for Legal Policy', 'Legal Organisation', 'Bengaluru / Delhi', 'Independent legal research and public policy reform', '011-43102767', 'contact@vidhilegalpolicy.in', 'https://vidhilegalpolicy.in']
+    ];
+    for (const e of entries) {
+      insertDir.run(...e);
     }
   }
 }
