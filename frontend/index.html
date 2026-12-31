@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aidlink — Legal Awareness &amp; Legal Aid</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-content">
+      <a href="#home" class="brand">
+        <span class="brand-icon">⚖️</span>
+        <span>Aid<strong>link</strong></span>
+      </a>
+      <nav class="nav-links">
+        <a href="#awareness">Legal Awareness</a>
+        <a href="#lawyers">Find a Lawyer</a>
+        <a href="#request-aid">Request Aid</a>
+        <a href="#tracker">Case Tracker</a>
+      </nav>
+      <div class="nav-actions">
+        <button id="authBtn" class="btn btn-outline btn-sm">Sign In</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="home" class="hero">
+      <div class="container hero-grid">
+        <div class="hero-text">
+          <span class="badge">Free &amp; Accessible Justice</span>
+          <h1>Understand Your Rights. Access Free Legal Aid.</h1>
+          <p>Aidlink connects citizens with plain-language legal awareness guides, verified pro bono advocates, and streamlined legal aid support.</p>
+          <div class="hero-buttons">
+            <a href="#request-aid" class="btn btn-primary">Request Legal Aid</a>
+            <a href="#awareness" class="btn btn-secondary">Explore Guides</a>
+          </div>
+        </div>
+        <div class="stats-panel" id="statsPanel">
+          <div class="stat-card">
+            <span class="stat-value" id="statCategories">--</span>
+            <span class="stat-label">Legal Categories</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value" id="statResources">--</span>
+            <span class="stat-label">Awareness Guides</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value" id="statLawyers">--</span>
+            <span class="stat-label">Pro Bono Lawyers</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value" id="statRequests">--</span>
+            <span class="stat-label">Aid Requests</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="awareness" class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2>Legal Awareness Library</h2>
+          <p>Browse verified guides written in simple, actionable language.</p>
+        </div>
+
+        <div id="categoryGrid" class="category-grid"></div>
+
+        <div class="toolbar">
+          <input type="text" id="searchInput" placeholder="Search legal guides (e.g. fraud, salary, tenant)..." />
+          <button id="resetFilterBtn" class="btn btn-outline btn-sm">Show All</button>
+        </div>
+
+        <div id="resourcesGrid" class="card-grid"></div>
+      </div>
+    </section>
+
+    <section id="lawyers" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <h2>Pro Bono Lawyer Directory</h2>
+          <p>Connect with experienced advocates offering free and affordable legal aid.</p>
+        </div>
+        <div class="toolbar">
+          <select id="specializationFilter">
+            <option value="all">All Specializations</option>
+          </select>
+        </div>
+        <div id="lawyersGrid" class="card-grid"></div>
+      </div>
+    </section>
+
+    <section id="request-aid" class="section">
+      <div class="container split-layout">
+        <div>
+          <h2>Request Legal Aid</h2>
+          <p>Submit your case details confidentially. Our team reviews every request and connects you with the right legal support.</p>
+          <ul class="benefits-list">
+            <li>100% confidential submission</li>
+            <li>Direct review by pro bono coordinators</li>
+            <li>Instant reference tracking</li>
+            <li>Emergency priority tagging for urgent cases</li>
+          </ul>
+        </div>
+        <form id="aidRequestForm" class="card form-card">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="fullName">Full Name *</label>
+              <input id="fullName" name="full_name" required placeholder="Enter your full name" />
+            </div>
+            <div class="form-group">
+              <label for="email">Email Address *</label>
+              <input id="email" name="email" type="email" required placeholder="you@example.com" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="phone">Phone Number *</label>
+              <input id="phone" name="phone" required placeholder="+91-98000-00000" />
+            </div>
+            <div class="form-group">
+              <label for="urgency">Urgency</label>
+              <select id="urgency" name="urgency">
+                <option value="Low">Low</option>
+                <option value="Medium" selected>Medium</option>
+                <option value="High">High</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="categorySelect">Legal Category *</label>
+            <select id="categorySelect" name="category" required></select>
+          </div>
+          <div class="form-group">
+            <label for="description">Describe Your Issue *</label>
+            <textarea id="description" name="description" rows="4" required placeholder="Briefly describe what happened and what help you need..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Submit Aid Request</button>
+          <div id="formFeedback" class="feedback"></div>
+        </form>
+      </div>
+    </section>
+
+    <section id="tracker" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <h2>Recent Legal Aid Requests</h2>
+          <p>Live status feed pulled directly from the Aidlink SQLite database.</p>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Applicant</th>
+                <th>Category</th>
+                <th>Urgency</th>
+                <th>Status</th>
+                <th>Submitted</th>
+              </tr>
+            </thead>
+            <tbody id="requestsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-content">
+      <p><strong>Aidlink</strong> — Legal Awareness &amp; Free Legal Aid Platform</p>
+      <p class="footer-note">Built with Node.js, SQLite &amp; Vanilla JS</p>
+    </div>
+  </footer>
+
+  <!-- Article Modal -->
+  <div id="articleModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-content">
+      <button class="modal-close" id="closeArticleModal">&times;</button>
+      <span id="modalCategory" class="badge"></span>
+      <h3 id="modalTitle"></h3>
+      <p id="modalMeta" class="meta-text"></p>
+      <p id="modalBody" class="modal-body-text"></p>
+    </div>
+  </div>
+
+  <!-- Auth Modal -->
+  <div id="authModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-content modal-sm">
+      <button class="modal-close" id="closeAuthModal">&times;</button>
+      <h3 id="authTitle">Sign In to Aidlink</h3>
+      <form id="authForm">
+        <div class="form-group hidden" id="authNameGroup">
+          <label for="authName">Full Name</label>
+          <input id="authName" type="text" placeholder="Your name" />
+        </div>
+        <div class="form-group">
+          <label for="authEmail">Email</label>
+          <input id="authEmail" type="email" required placeholder="you@example.com" />
+        </div>
+        <div class="form-group">
+          <label for="authPassword">Password</label>
+          <input id="authPassword" type="password" required minlength="6" placeholder="Minimum 6 characters" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" id="authSubmitBtn">Sign In</button>
+        <p class="auth-toggle">
+          <span id="authToggleText">New to Aidlink?</span>
+          <a href="#" id="authToggleLink">Create an account</a>
+        </p>
+        <div id="authFeedback" class="feedback"></div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
