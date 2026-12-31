@@ -78,6 +78,7 @@
       <div class="admin-tabs">
         <button class="admin-tab active" data-tab="requests">Assistance Requests</button>
         <button class="admin-tab" data-tab="resources">Legal Resources</button>
+        <button class="admin-tab" data-tab="aidinfo">Legal Aid Info</button>
         <button class="admin-tab" data-tab="users">Users</button>
         <button class="admin-tab" data-tab="activities">Activities</button>
       </div>
@@ -139,6 +140,81 @@
               </tr>
             </thead>
             <tbody id="adminResourcesBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Legal Aid Info Tab -->
+      <section id="tab-aidinfo" class="hidden">
+        <form id="aidInfoForm" class="card" style="margin-bottom:24px;">
+          <h3 id="aidInfoFormTitle" style="margin-top:0;">Add Legal Aid Organisation</h3>
+          <input type="hidden" id="aidInfoId" />
+          <div class="form-row">
+            <div class="form-group">
+              <label for="orgName">Organisation Name *</label>
+              <input id="orgName" required placeholder="e.g. City Legal Aid Centre" />
+            </div>
+            <div class="form-group">
+              <label for="orgType">Type *</label>
+              <select id="orgType" required>
+                <option value="Legal Aid Centre">Legal Aid Centre</option>
+                <option value="NGO">NGO</option>
+                <option value="Legal Organisation">Legal Organisation</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="orgLocation">City / State *</label>
+              <input id="orgLocation" required placeholder="e.g. Coimbatore, TN" />
+            </div>
+            <div class="form-group">
+              <label for="orgPhone">Phone *</label>
+              <input id="orgPhone" required placeholder="+91-..." />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="orgEmail">Email *</label>
+              <input id="orgEmail" type="email" required placeholder="info@org.org" />
+            </div>
+            <div class="form-group">
+              <label for="orgWebsite">Website</label>
+              <input id="orgWebsite" placeholder="https://..." />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="orgAddress">Full Address</label>
+            <input id="orgAddress" placeholder="Street, Area, City, PIN" />
+          </div>
+          <div class="form-group">
+            <label for="orgFocus">Focus Area *</label>
+            <input id="orgFocus" required placeholder="e.g. Free legal aid, mediation, women safety" />
+          </div>
+          <div class="form-group">
+            <label for="orgServices">Available Services (comma-separated)</label>
+            <input id="orgServices" placeholder="e.g. Free Consultation, Mediation, Court Support" />
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;">
+            <button type="submit" id="aidInfoSubmitBtn" class="btn btn-primary btn-sm">Add Organisation</button>
+            <button type="button" id="aidInfoCancelBtn" class="btn btn-outline btn-sm hidden">Cancel Edit</button>
+            <span id="aidInfoFeedback" class="feedback" style="margin-top:0;"></span>
+          </div>
+        </form>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Type</th>
+                <th>Location</th>
+                <th>Phone</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="adminAidInfoBody"></tbody>
           </table>
         </div>
       </section>

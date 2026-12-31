@@ -13,7 +13,7 @@ document.querySelectorAll('.admin-tab').forEach(btn => {
     document.querySelectorAll('.admin-tab').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     const target = btn.dataset.tab;
-    ['requests', 'resources', 'users', 'activities'].forEach(t => {
+    ['requests', 'resources', 'aidinfo', 'users', 'activities'].forEach(t => {
       document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== target);
     });
   });
@@ -169,6 +169,96 @@ async function loadOverview() {
   `).join('');
 }
 
-Promise.all([loadOverview(), loadCategories(), loadRequests(), loadResources(), loadUsers()]).catch(err =>
+async function loadAidInfo() {
+  const rows = await api('/api/directory');
+  const tbody = document.getElementById('adminAidInfoBody');
+  tbody.innerHTML = rows.map(o => `
+    <tr>
+      <td>#${o.id}</td>
+      <td>${o.name}</td>
+      <td>${o.org_type}</td>
+      <td>${o.location}</td>
+      <td>${o.phone}</td>
+      <td style="display:flex;gap:6px;">
+        <button class="btn btn-sm btn-outline edit-org" data-id="${o.id}">Edit</button>
+        <button class="btn btn-sm btn-danger del-org" data-id="${o.id}">Delete</button>
+      </td>
+    </tr>
+  `).join('');
+
+  tbody.querySelectorAll('.edit-org').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const org = await api(`/api/directory/${btn.dataset.id}`);
+      document.getElementById('aidInfoId').value = org.id;
+      document.getElementById('orgName').value = org.name;
+      document.getElementById('orgType').value = org.org_type;
+      document.getElementById('orgLocation').value = org.location;
+      document.getElementById('orgPhone').value = org.phone;
+      document.getElementById('orgEmail').value = org.email;
+      document.getElementById('orgWebsite').value = org.website || '';
+      document.getElementById('orgAddress').value = org.address || '';
+      document.getElementById('orgFocus').value = org.focus_area;
+      document.getElementById('orgServices').value = org.services || '';
+      document.getElementById('aidInfoFormTitle').textContent = `Edit Organisation #${org.id}`;
+      document.getElementById('aidInfoSubmitBtn').textContent = 'Update Organisation';
+      document.getElementById('aidInfoCancelBtn').classList.remove('hidden');
+      document.getElementById('aidInfoForm').scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+
+  tbody.querySelectorAll('.del-org').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      await api(`/api/directory/${btn.dataset.id}`, { method: 'DELETE' });
+      loadAidInfo();
+      loadOverview();
+    });
+  });
+}
+
+function resetAidInfoForm() {
+  document.getElementById('aidInfoForm').reset();
+  document.getElementById('aidInfoId').value = '';
+  document.getElementById('aidInfoFormTitle').textContent = 'Add Legal Aid Organisation';
+  document.getElementById('aidInfoSubmitBtn').textContent = 'Add Organisation';
+  document.getElementById('aidInfoCancelBtn').classList.add('hidden');
+}
+
+document.getElementById('aidInfoCancelBtn').addEventListener('click', resetAidInfoForm);
+
+document.getElementById('aidInfoForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const feedback = document.getElementById('aidInfoFeedback');
+  const id = document.getElementById('aidInfoId').value;
+  const payload = {
+    name: document.getElementById('orgName').value.trim(),
+    org_type: document.getElementById('orgType').value,
+    location: document.getElementById('orgLocation').value.trim(),
+    phone: document.getElementById('orgPhone').value.trim(),
+    email: document.getElementById('orgEmail').value.trim(),
+    website: document.getElementById('orgWebsite').value.trim(),
+    address: document.getElementById('orgAddress').value.trim(),
+    focus_area: document.getElementById('orgFocus').value.trim(),
+    services: document.getElementById('orgServices').value.trim()
+  };
+
+  try {
+    if (id) {
+      await api(`/api/directory/${id}`, { method: 'PATCH', body: JSON.stringify(payload) });
+      feedback.textContent = 'Organisation updated!';
+    } else {
+      await api('/api/directory', { method: 'POST', body: JSON.stringify(payload) });
+      feedback.textContent = 'Organisation added!';
+    }
+    feedback.className = 'feedback success';
+    resetAidInfoForm();
+    loadAidInfo();
+    loadOverview();
+  } catch (err) {
+    feedback.className = 'feedback error';
+    feedback.textContent = err.message;
+  }
+});
+
+Promise.all([loadOverview(), loadCategories(), loadRequests(), loadResources(), loadAidInfo(), loadUsers()]).catch(err =>
   console.error('Admin console error:', err)
 );
