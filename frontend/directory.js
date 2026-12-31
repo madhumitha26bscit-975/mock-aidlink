@@ -27,16 +27,20 @@ async function loadDirectory() {
         <h3>${item.name}</h3>
         <p>${item.focus_area}</p>
         <div class="dir-meta">
-          <p><strong>Location:</strong> ${item.location}</p>
+          <p><strong>Address:</strong> ${item.address || item.location}</p>
           <p><strong>Phone:</strong> ${item.phone}</p>
           <p><strong>Email:</strong> ${item.email}</p>
         </div>
         <div class="card-footer">
-          <span>Verified Resource</span>
-          <a href="${item.website}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Visit Website</a>
+          <button class="btn btn-primary btn-sm view-org-btn" data-id="${item.id}">View Details</button>
+          <a href="${item.website}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Website</a>
         </div>
       </article>
     `).join('');
+
+    grid.querySelectorAll('.view-org-btn').forEach(btn => {
+      btn.addEventListener('click', () => openOrgModal(btn.dataset.id));
+    });
   }
 
   const lawyersGrid = document.getElementById('matchingLawyersGrid');
@@ -80,6 +84,35 @@ document.getElementById('clearSearchBtn').addEventListener('click', () => {
     b.classList.toggle('active', b.dataset.type === 'all');
   });
   loadDirectory();
+});
+
+async function openOrgModal(id) {
+  const res = await fetch(`/api/directory/${id}`);
+  if (!res.ok) return;
+  const org = await res.json();
+  document.getElementById('orgModalType').textContent = org.org_type;
+  document.getElementById('orgModalName').textContent = org.name;
+  document.getElementById('orgModalFocus').textContent = org.focus_area;
+  document.getElementById('orgModalAddress').textContent = org.address || org.location;
+  document.getElementById('orgModalPhone').textContent = org.phone;
+  document.getElementById('orgModalEmail').textContent = org.email;
+  document.getElementById('orgModalWebsite').href = org.website;
+
+  const servicesWrap = document.getElementById('orgModalServices');
+  const services = (org.services || 'Legal Consultation').split(',').map(s => s.trim()).filter(Boolean);
+  servicesWrap.innerHTML = services.map(s => `<span class="card-tag">${s}</span>`).join('');
+
+  document.getElementById('orgModal').classList.remove('hidden');
+}
+
+document.getElementById('closeOrgModal').addEventListener('click', () => {
+  document.getElementById('orgModal').classList.add('hidden');
+});
+
+window.addEventListener('click', e => {
+  if (e.target.id === 'orgModal') {
+    document.getElementById('orgModal').classList.add('hidden');
+  }
 });
 
 loadDirectory().catch(err => console.error('Failed to load directory:', err));

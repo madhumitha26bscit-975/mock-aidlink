@@ -127,6 +127,27 @@
     </div>
   </footer>
 
+  <!-- Organisation Details Modal -->
+  <div id="orgModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-content">
+      <button class="modal-close" id="closeOrgModal">&times;</button>
+      <span id="orgModalType" class="badge"></span>
+      <h3 id="orgModalName" style="color:var(--blue-900);margin:8px 0 6px;font-size:1.35rem;"></h3>
+      <p id="orgModalFocus" style="color:var(--slate-500);margin-bottom:16px;"></p>
+      <div class="dir-meta" style="background:var(--blue-50);padding:16px;border-radius:10px;border:1px solid var(--blue-100);margin-bottom:16px;">
+        <p><strong>Address:</strong> <span id="orgModalAddress"></span></p>
+        <p><strong>Contact Number:</strong> <span id="orgModalPhone"></span></p>
+        <p><strong>Email:</strong> <span id="orgModalEmail"></span></p>
+      </div>
+      <h4 style="color:var(--blue-900);font-size:0.95rem;margin-bottom:10px;">Available Services</h4>
+      <div id="orgModalServices" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;"></div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <a id="orgModalWebsite" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Visit Official Website</a>
+        <a href="index.html#request-aid" class="btn btn-outline btn-sm">Request Aid Here</a>
+      </div>
+    </div>
+  </div>
+
   <script src="directory.js"></script>
 </body>
 </html>
