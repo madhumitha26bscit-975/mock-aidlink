@@ -1,0 +1,248 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="offline-api.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In — Aidlink</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .auth-page {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--white);
+    }
+    .auth-banner {
+      background: linear-gradient(135deg, var(--blue-950) 0%, var(--blue-800) 65%, var(--blue-600) 100%);
+      color: var(--white);
+      padding: 56px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .auth-banner .brand {
+      color: var(--white);
+    }
+    .auth-banner .brand strong {
+      color: var(--blue-100);
+    }
+    .auth-banner h1 {
+      font-size: 2.3rem;
+      line-height: 1.2;
+      margin-bottom: 14px;
+    }
+    .auth-banner p {
+      color: var(--blue-100);
+      max-width: 420px;
+    }
+    .auth-form-side {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 24px;
+      background: var(--blue-50);
+    }
+    .auth-card {
+      background: var(--white);
+      width: 100%;
+      max-width: 430px;
+      padding: 36px;
+      border-radius: var(--radius);
+      border: 1px solid var(--blue-100);
+      box-shadow: var(--shadow-lg);
+    }
+    .auth-card h2 {
+      color: var(--blue-900);
+      font-size: 1.65rem;
+      margin-bottom: 6px;
+    }
+    .auth-subtitle {
+      color: var(--slate-500);
+      font-size: 0.93rem;
+      margin-bottom: 24px;
+    }
+    .password-wrap {
+      position: relative;
+    }
+    .password-wrap input {
+      padding-right: 60px;
+    }
+    .toggle-pw {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--blue-600);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .auth-links {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 6px 0 18px;
+      font-size: 0.87rem;
+    }
+    .auth-links a,
+    .back-link {
+      color: var(--blue-600);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .auth-links a:hover,
+    .back-link:hover {
+      text-decoration: underline;
+    }
+    .reset-code-box {
+      background: var(--blue-50);
+      border: 1px dashed var(--blue-500);
+      color: var(--blue-900);
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+    }
+    .auth-footer {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 0.9rem;
+      color: var(--slate-500);
+    }
+    @media (max-width: 860px) {
+      .auth-page { grid-template-columns: 1fr; }
+      .auth-banner { padding: 32px 24px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="auth-page">
+    <aside class="auth-banner">
+      <a href="index.html" class="brand">
+        <span class="brand-icon">⚖️</span>
+        <span>Aid<strong>link</strong></span>
+      </a>
+      <div>
+        <span class="badge">Secure Portal</span>
+        <h1>Access Legal Aid &amp; Track Your Cases</h1>
+        <p>Sign in with your Aidlink account to submit confidential requests, bookmark guides, and connect with verified pro bono advocates.</p>
+      </div>
+      <p style="font-size: 0.85rem;">Protected with salted scrypt password hashing</p>
+    </aside>
+
+    <main class="auth-form-side">
+      <div class="auth-card">
+        <!-- Sign In View -->
+        <section id="loginView">
+          <h2>Welcome Back</h2>
+          <p class="auth-subtitle">Sign in to continue to Aidlink</p>
+          <form id="loginForm">
+            <div class="form-group">
+              <label for="loginEmail">Email Address</label>
+              <input id="loginEmail" type="email" required placeholder="you@example.com" autocomplete="email" />
+            </div>
+            <div class="form-group">
+              <label for="loginPassword">Password</label>
+              <div class="password-wrap">
+                <input id="loginPassword" type="password" required minlength="6" placeholder="Enter your password" autocomplete="current-password" />
+                <button type="button" class="toggle-pw" data-target="loginPassword">Show</button>
+              </div>
+            </div>
+            <div class="auth-links">
+              <label style="display:flex;align-items:center;gap:6px;color:var(--slate-700);font-weight:400;">
+                <input type="checkbox" id="rememberMe" /> Remember me
+              </label>
+              <a href="#" id="showForgotLink">Forgot password?</a>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+            <div id="loginFeedback" class="feedback"></div>
+          </form>
+          <p class="auth-footer">
+            New to Aidlink? <a href="register.html" class="back-link">Create an account</a>
+          </p>
+        </section>
+
+        <!-- Register View -->
+        <section id="registerView" class="hidden">
+          <h2>Create Account</h2>
+          <p class="auth-subtitle">Register for free legal aid access</p>
+          <form id="registerForm">
+            <div class="form-group">
+              <label for="regName">Full Name</label>
+              <input id="regName" type="text" required placeholder="Enter your full name" />
+            </div>
+            <div class="form-group">
+              <label for="regEmail">Email Address</label>
+              <input id="regEmail" type="email" required placeholder="you@example.com" />
+            </div>
+            <div class="form-group">
+              <label for="regPassword">Password (min. 6 characters)</label>
+              <div class="password-wrap">
+                <input id="regPassword" type="password" required minlength="6" placeholder="Create a strong password" />
+                <button type="button" class="toggle-pw" data-target="regPassword">Show</button>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+            <div id="registerFeedback" class="feedback"></div>
+          </form>
+          <p class="auth-footer">
+            Already have an account? <a href="#" class="back-link show-login-link">Sign in</a>
+          </p>
+        </section>
+
+        <!-- Forgot Password View -->
+        <section id="forgotView" class="hidden">
+          <h2>Forgot Password</h2>
+          <p class="auth-subtitle">Enter your email to receive a 6-digit reset code</p>
+          <form id="forgotForm">
+            <div class="form-group">
+              <label for="forgotEmail">Registered Email</label>
+              <input id="forgotEmail" type="email" required placeholder="you@example.com" />
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Send Reset Code</button>
+            <div id="forgotFeedback" class="feedback"></div>
+          </form>
+          <p class="auth-footer">
+            <a href="#" class="back-link show-login-link">← Back to Sign In</a>
+          </p>
+        </section>
+
+        <!-- Reset Password View -->
+        <section id="resetView" class="hidden">
+          <h2>Reset Password</h2>
+          <p class="auth-subtitle">Enter the 6-digit code and choose a new password</p>
+          <div id="demoCodeBox" class="reset-code-box hidden"></div>
+          <form id="resetForm">
+            <div class="form-group">
+              <label for="resetEmail">Email Address</label>
+              <input id="resetEmail" type="email" required />
+            </div>
+            <div class="form-group">
+              <label for="resetToken">6-Digit Reset Code</label>
+              <input id="resetToken" type="text" required maxlength="6" placeholder="123456" />
+            </div>
+            <div class="form-group">
+              <label for="newPassword">New Password</label>
+              <div class="password-wrap">
+                <input id="newPassword" type="password" required minlength="6" placeholder="Minimum 6 characters" />
+                <button type="button" class="toggle-pw" data-target="newPassword">Show</button>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Update Password</button>
+            <div id="resetFeedback" class="feedback"></div>
+          </form>
+          <p class="auth-footer">
+            <a href="#" class="back-link show-login-link">← Back to Sign In</a>
+          </p>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="login.js"></script>
+</body>
+</html>
+

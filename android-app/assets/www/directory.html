@@ -1,0 +1,155 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="offline-api.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Legal Aid Directory — Aidlink</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .dir-hero {
+      background: linear-gradient(135deg, var(--blue-950) 0%, var(--blue-800) 65%, var(--blue-600) 100%);
+      color: var(--white);
+      padding: 52px 0;
+      text-align: center;
+    }
+    .dir-hero h1 {
+      font-size: 2.3rem;
+      margin-bottom: 12px;
+    }
+    .dir-hero p {
+      color: var(--blue-100);
+      max-width: 640px;
+      margin: 0 auto;
+    }
+    .filter-pills {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+    .filter-pill {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1.5px solid var(--blue-100);
+      background: var(--white);
+      color: var(--blue-900);
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .filter-pill.active {
+      background: var(--blue-600);
+      border-color: var(--blue-600);
+      color: var(--white);
+    }
+    .dir-meta {
+      margin-top: 12px;
+      font-size: 0.9rem;
+      color: var(--slate-700);
+    }
+    .dir-meta p {
+      color: var(--slate-700);
+      margin-bottom: 4px;
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-content">
+      <a href="index.html" class="brand">
+        <span class="brand-icon">⚖️</span>
+        <span>Aid<strong>link</strong></span>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="rights.html">Indian Laws</a>
+        <a href="directory.html" class="active">Directory</a>
+        <a href="index.html#request-aid">Request Aid</a>
+      </nav>
+      <div class="nav-actions">
+        <a href="login.html" class="btn btn-outline btn-sm">Sign In</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="dir-hero">
+    <div class="container">
+      <span class="badge">Verified Contacts</span>
+      <h1>Legal Aid Directory</h1>
+      <p>Find government Legal Aid Centres, human rights NGOs, and trusted legal organisations across India.</p>
+    </div>
+  </section>
+
+  <main class="section">
+    <div class="container">
+      <div class="toolbar">
+        <input type="text" id="dirSearch" placeholder="Keyword (e.g. NALSA, mediation, rights)..." />
+        <select id="locationFilter">
+          <option value="all">All Locations</option>
+          <option value="Chennai">Chennai</option>
+          <option value="Coimbatore">Coimbatore</option>
+          <option value="Mumbai">Mumbai</option>
+          <option value="Bengaluru">Bengaluru</option>
+          <option value="New Delhi">New Delhi</option>
+          <option value="Hyderabad">Hyderabad</option>
+          <option value="Pan India">Pan India</option>
+        </select>
+        <select id="categoryFilter">
+          <option value="all">All Categories</option>
+          <option value="Women">Women &amp; Child Safety</option>
+          <option value="Labor">Labor &amp; Employment</option>
+          <option value="Cyber">Cyber &amp; Digital Law</option>
+          <option value="Consumer">Consumer Protection</option>
+          <option value="Property">Property &amp; Housing</option>
+          <option value="Fundamental">Fundamental Rights</option>
+          <option value="legal aid">Free Legal Aid</option>
+        </select>
+        <button id="clearSearchBtn" class="btn btn-outline btn-sm">Reset</button>
+      </div>
+      <div class="filter-pills" id="typePills">
+        <button class="filter-pill active" data-type="all">All Organisations</button>
+        <button class="filter-pill" data-type="Legal Aid Centre">Legal Aid Centres</button>
+        <button class="filter-pill" data-type="NGO">NGOs</button>
+        <button class="filter-pill" data-type="Legal Organisation">Legal Organisations</button>
+      </div>
+      <div class="card-grid" id="directoryGrid"></div>
+
+      <h2 style="color:var(--blue-900);margin:44px 0 18px;font-size:1.5rem;">Matching Pro Bono Lawyers</h2>
+      <div class="card-grid" id="matchingLawyersGrid"></div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p><strong>Aidlink</strong> — Legal Awareness &amp; Free Legal Aid Platform</p>
+      <p class="footer-note">Verified Legal Aid Centres, NGOs &amp; Legal Organisations</p>
+    </div>
+  </footer>
+
+  <!-- Organisation Details Modal -->
+  <div id="orgModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-content">
+      <button class="modal-close" id="closeOrgModal">&times;</button>
+      <span id="orgModalType" class="badge"></span>
+      <h3 id="orgModalName" style="color:var(--blue-900);margin:8px 0 6px;font-size:1.35rem;"></h3>
+      <p id="orgModalFocus" style="color:var(--slate-500);margin-bottom:16px;"></p>
+      <div class="dir-meta" style="background:var(--blue-50);padding:16px;border-radius:10px;border:1px solid var(--blue-100);margin-bottom:16px;">
+        <p><strong>Address:</strong> <span id="orgModalAddress"></span></p>
+        <p><strong>Contact Number:</strong> <span id="orgModalPhone"></span></p>
+        <p><strong>Email:</strong> <span id="orgModalEmail"></span></p>
+      </div>
+      <h4 style="color:var(--blue-900);font-size:0.95rem;margin-bottom:10px;">Available Services</h4>
+      <div id="orgModalServices" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;"></div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <a id="orgModalWebsite" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Visit Official Website</a>
+        <a href="index.html#request-aid" class="btn btn-outline btn-sm">Request Aid Here</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="directory.js"></script>
+</body>
+</html>
+

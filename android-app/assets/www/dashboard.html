@@ -1,0 +1,234 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="offline-api.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User Dashboard — Aidlink</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .dash-hero {
+      background: linear-gradient(135deg, var(--blue-950) 0%, var(--blue-800) 65%, var(--blue-600) 100%);
+      color: var(--white);
+      padding: 40px 0;
+    }
+    .dash-hero h1 {
+      font-size: 2rem;
+      margin-bottom: 6px;
+    }
+    .dash-hero p {
+      color: var(--blue-100);
+    }
+    .dash-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-top: 24px;
+    }
+    .dash-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+    .dash-section-title {
+      color: var(--blue-900);
+      font-size: 1.35rem;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .dash-section-title a {
+      font-size: 0.88rem;
+      color: var(--blue-600);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+    .service-card {
+      background: var(--white);
+      border: 1px solid var(--blue-100);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .service-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+    .service-icon {
+      font-size: 1.5rem;
+      margin-bottom: 8px;
+    }
+    .service-card h3 {
+      color: var(--blue-900);
+      font-size: 1.02rem;
+      margin-bottom: 4px;
+    }
+    .service-card p {
+      color: var(--slate-500);
+      font-size: 0.88rem;
+      margin-bottom: 12px;
+    }
+    .update-item {
+      padding: 16px 0;
+      border-bottom: 1px solid var(--slate-100);
+    }
+    .update-item:last-child {
+      border-bottom: none;
+    }
+    .update-meta {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 0.78rem;
+      color: var(--slate-500);
+    }
+    .priority-High {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+    .update-item h4 {
+      color: var(--blue-900);
+      font-size: 0.98rem;
+      margin-bottom: 4px;
+    }
+    .update-item p {
+      color: var(--slate-500);
+      font-size: 0.88rem;
+    }
+    .awareness-list {
+      display: grid;
+      gap: 14px;
+    }
+    @media (max-width: 900px) {
+      .dash-stats { grid-template-columns: repeat(2, 1fr); }
+      .dash-grid { grid-template-columns: 1fr; }
+      .services-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-content">
+      <a href="index.html" class="brand">
+        <span class="brand-icon">⚖️</span>
+        <span>Aid<strong>link</strong></span>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="dashboard.html" class="active">Dashboard</a>
+        <a href="index.html#awareness">Awareness</a>
+        <a href="index.html#lawyers">Lawyers</a>
+        <a href="index.html#request-aid">Request Aid</a>
+      </nav>
+      <div class="nav-actions">
+        <a href="login.html" id="dashAuthBtn" class="btn btn-outline btn-sm">Sign In</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="dash-hero">
+    <div class="container">
+      <h1 id="welcomeHeading">Welcome to Your Aidlink Dashboard</h1>
+      <p>Quick access to legal awareness guides, free legal services, and the latest important updates.</p>
+      <div class="dash-stats">
+        <div class="stat-card">
+          <span class="stat-value" id="dCategories">--</span>
+          <span class="stat-label">Legal Categories</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value" id="dResources">--</span>
+          <span class="stat-label">Awareness Guides</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value" id="dLawyers">--</span>
+          <span class="stat-label">Pro Bono Lawyers</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value" id="dRequests">--</span>
+          <span class="stat-label">Aid Requests</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="section">
+    <div class="container dash-grid">
+      <div>
+        <div class="dash-section-title">
+          <span>Legal Services</span>
+          <a href="index.html#request-aid">Request New Aid →</a>
+        </div>
+        <div class="services-grid">
+          <div class="service-card">
+            <div class="service-icon">⚖️</div>
+            <h3>Free Legal Aid Request</h3>
+            <p>Submit your case confidentially to get matched with a pro bono advocate.</p>
+            <a href="index.html#request-aid" class="btn btn-primary btn-sm">Apply Now</a>
+          </div>
+          <div class="service-card">
+            <div class="service-icon">👩‍⚖️</div>
+            <h3>Find a Lawyer</h3>
+            <p>Browse verified lawyers by specialization, language, and location.</p>
+            <a href="index.html#lawyers" class="btn btn-outline btn-sm">View Directory</a>
+          </div>
+          <div class="service-card">
+            <div class="service-icon">📄</div>
+            <h3>Document &amp; Rights Check</h3>
+            <p>Review plain-language guides before signing contracts or filing notices.</p>
+            <a href="index.html#awareness" class="btn btn-outline btn-sm">Explore Guides</a>
+          </div>
+          <div class="service-card">
+            <div class="service-icon">📊</div>
+            <h3>Case Status Tracker</h3>
+            <p>Monitor live progress on submitted legal aid requests.</p>
+            <a href="index.html#tracker" class="btn btn-outline btn-sm">Track Requests</a>
+          </div>
+        </div>
+
+        <div class="dash-section-title">
+          <span>Legal Awareness Highlights</span>
+          <a href="index.html#awareness">View All Guides →</a>
+        </div>
+        <div id="awarenessHighlights" class="awareness-list"></div>
+      </div>
+
+      <aside>
+        <div class="card" style="margin-bottom: 24px;">
+          <div class="dash-section-title" style="margin-bottom: 8px;">
+            <span>Important Updates</span>
+          </div>
+          <div id="updatesFeed"></div>
+        </div>
+
+        <div class="card">
+          <div class="dash-section-title" style="margin-bottom: 8px;">
+            <span>Recent Requests</span>
+            <a href="index.html#tracker">All →</a>
+          </div>
+          <div id="recentRequestsFeed"></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p><strong>Aidlink</strong> — Legal Awareness &amp; Free Legal Aid Platform</p>
+      <p class="footer-note">User Dashboard powered by live SQLite data</p>
+    </div>
+  </footer>
+
+  <script src="dashboard.js"></script>
+</body>
+</html>
+
