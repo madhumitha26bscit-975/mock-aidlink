@@ -112,6 +112,31 @@ function handleApi(req, res, urlObj) {
     return true;
   }
 
+  if (pathname === '/api/notifications' && method === 'GET') {
+    const announcements = db.prepare('SELECT id, title, summary, category, priority, published_date FROM legal_updates ORDER BY id DESC LIMIT 10').all()
+      .map(u => ({
+        id: `ann-${u.id}`,
+        type: 'announcement',
+        title: u.title,
+        message: u.summary,
+        tag: u.category,
+        priority: u.priority,
+        timestamp: u.published_date
+      }));
+    const reqUpdates = db.prepare('SELECT id, full_name, category, status, created_at FROM aid_requests ORDER BY id DESC LIMIT 10').all()
+      .map(r => ({
+        id: `req-${r.id}`,
+        type: 'request_update',
+        title: `Request #${r.id} is ${r.status}`,
+        message: `${r.category} request from ${r.full_name} is currently marked as ${r.status}.`,
+        tag: 'Request Update',
+        priority: r.status === 'Resolved' ? 'Normal' : 'High',
+        timestamp: r.created_at || new Date().toISOString()
+      }));
+    sendJson(res, 200, [...reqUpdates, ...announcements]);
+    return true;
+  }
+
   if (pathname === '/api/indian-rights' && method === 'GET') {
     const topic = urlObj.searchParams.get('topic');
     const q = urlObj.searchParams.get('q');

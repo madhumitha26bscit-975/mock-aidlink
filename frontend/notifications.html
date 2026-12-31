@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notifications — Aidlink</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .notif-hero {
+      background: linear-gradient(135deg, var(--blue-950) 0%, var(--blue-800) 100%);
+      color: var(--white);
+      padding: 44px 0;
+    }
+    .notif-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      gap: 16px;
+      margin-bottom: 14px;
+      border-left: 4px solid var(--blue-600);
+    }
+    .notif-item.read {
+      opacity: 0.65;
+      border-left-color: var(--slate-200);
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-content">
+      <a href="index.html" class="brand"><span class="brand-icon">⚖️</span><span>Aid<strong>link</strong></span></a>
+      <nav class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="track.html">Track Status</a>
+        <a href="notifications.html" class="active">Notifications</a>
+      </nav>
+      <div class="nav-actions">
+        <button id="markAllBtn" class="btn btn-outline btn-sm">Mark All Read</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="notif-hero">
+    <div class="container">
+      <h1>Notifications &amp; Legal Announcements</h1>
+      <p style="color:var(--blue-100);">Stay informed about your legal aid request updates and important announcements.</p>
+    </div>
+  </section>
+
+  <main class="section">
+    <div class="container" style="max-width:820px;">
+      <div class="toolbar">
+        <select id="notifFilter">
+          <option value="all">All Notifications</option>
+          <option value="request_update">Request Updates</option>
+          <option value="announcement">Legal Announcements</option>
+        </select>
+      </div>
+      <div id="notifList"></div>
+    </div>
+  </main>
+
+  <script>
+    let items = [];
+    const readIds = new Set(JSON.parse(localStorage.getItem('aidlink_read_notifs') || '[]'));
+
+    function render() {
+      const filter = document.getElementById('notifFilter').value;
+      const list = items.filter(i => filter === 'all' || i.type === filter);
+      const container = document.getElementById('notifList');
+      if (list.length === 0) {
+        container.innerHTML = '<div class="card"><p>No notifications yet.</p></div>';
+        return;
+      }
+      container.innerHTML = list.map(n => `
+        <article class="card notif-item ${readIds.has(n.id) ? 'read' : ''}">
+          <div>
+            <span class="card-tag">${n.tag}</span>
+            <h3>${n.title}</h3>
+            <p>${n.message}</p>
+            <small style="color:var(--slate-500);">${n.timestamp}</small>
+          </div>
+          <button class="btn btn-outline btn-sm mark-btn" data-id="${n.id}">
+            ${readIds.has(n.id) ? 'Read' : 'Mark Read'}
+          </button>
+        </article>
+      `).join('');
+
+      container.querySelectorAll('.mark-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          readIds.add(btn.dataset.id);
+          localStorage.setItem('aidlink_read_notifs', JSON.stringify([...readIds]));
+          render();
+        });
+      });
+    }
+
+    document.getElementById('markAllBtn').addEventListener('click', () => {
+      items.forEach(i => readIds.add(i.id));
+      localStorage.setItem('aidlink_read_notifs', JSON.stringify([...readIds]));
+      render();
+    });
+    document.getElementById('notifFilter').addEventListener('change', render);
+
+    fetch('/api/notifications').then(r => r.json()).then(data => {
+      items = data;
+      render();
+    });
+  </script>
+</body>
+</html>
