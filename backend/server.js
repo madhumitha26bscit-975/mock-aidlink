@@ -335,6 +335,46 @@ function handleApi(req, res, urlObj) {
     return true;
   }
 
+  const profileMatch = pathname.match(/^\/api\/users\/(\d+)\/profile$/);
+  if (profileMatch && method === 'PUT') {
+    const id = Number(profileMatch[1]);
+    readBody(req)
+      .then(body => {
+        const existing = db.prepare('SELECT id, name, email, mobile, location, role FROM users WHERE id = ?').get(id);
+        if (!existing) return sendJson(res, 404, { error: 'User not found.' });
+        const name = String(body.name ?? existing.name).trim();
+        const mobile = String(body.mobile ?? existing.mobile ?? '').trim();
+        const location = String(body.location ?? existing.location ?? '').trim();
+        if (!name) return sendJson(res, 400, { error: 'Name cannot be empty.' });
+        db.prepare('UPDATE users SET name = ?, mobile = ?, location = ? WHERE id = ?').run(name, mobile, location, id);
+        sendJson(res, 200, db.prepare('SELECT id, name, email, mobile, location, role FROM users WHERE id = ?').get(id));
+      })
+      .catch(err => sendJson(res, 400, { error: err.message }));
+    return true;
+  }
+
+  const pwMatch = pathname.match(/^\/api\/users\/(\d+)\/change-password$/);
+  if (pwMatch && method === 'POST') {
+    const id = Number(pwMatch[1]);
+    readBody(req)
+      .then(body => {
+        const currentPassword = String(body.current_password || '');
+        const newPassword = String(body.new_password || '');
+        if (!currentPassword || newPassword.length < 6) {
+          return sendJson(res, 400, { error: 'Current password and new password (6+ chars) are required.' });
+        }
+        const user = db.prepare('SELECT id, password_hash FROM users WHERE id = ?').get(id);
+        if (!user) return sendJson(res, 404, { error: 'User not found.' });
+        if (!verifyPassword(currentPassword, user.password_hash)) {
+          return sendJson(res, 401, { error: 'Current password is incorrect.' });
+        }
+        db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(hashPassword(newPassword), id);
+        sendJson(res, 200, { message: 'Password updated successfully.' });
+      })
+      .catch(err => sendJson(res, 400, { error: err.message }));
+    return true;
+  }
+
   if (pathname === '/api/lawyers' && method === 'GET') {
     const spec = urlObj.searchParams.get('specialization');
     let rows;
