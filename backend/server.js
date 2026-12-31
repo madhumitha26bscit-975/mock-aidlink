@@ -193,15 +193,27 @@ function handleApi(req, res, urlObj) {
   if (pathname === '/api/auth/register' && method === 'POST') {
     readBody(req)
       .then(body => {
-        const { name, email, password } = body;
+        const { name, email, mobile, location, password } = body;
         if (!name || !email || !password || String(password).length < 6) {
           return sendJson(res, 400, { error: 'Name, email, and password (6+ chars) are required.' });
         }
+        const cleanEmail = email.trim().toLowerCase();
+        const cleanMobile = String(mobile || '').trim();
+        const cleanLocation = String(location || '').trim();
         try {
           const info = db
-            .prepare('INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)')
-            .run(name.trim(), email.trim().toLowerCase(), hashPassword(password));
-          sendJson(res, 201, { id: info.lastInsertRowid, name: name.trim(), email: email.trim().toLowerCase(), role: 'citizen' });
+            .prepare(
+              'INSERT INTO users (name, email, mobile, location, password_hash) VALUES (?, ?, ?, ?, ?)'
+            )
+            .run(name.trim(), cleanEmail, cleanMobile, cleanLocation, hashPassword(password));
+          sendJson(res, 201, {
+            id: info.lastInsertRowid,
+            name: name.trim(),
+            email: cleanEmail,
+            mobile: cleanMobile,
+            location: cleanLocation,
+            role: 'citizen'
+          });
         } catch {
           sendJson(res, 409, { error: 'An account with this email already exists.' });
         }
@@ -218,12 +230,19 @@ function handleApi(req, res, urlObj) {
           return sendJson(res, 400, { error: 'Email and password are required.' });
         }
         const user = db
-          .prepare('SELECT id, name, email, role, password_hash FROM users WHERE email = ?')
+          .prepare('SELECT id, name, email, mobile, location, role, password_hash FROM users WHERE email = ?')
           .get(email.trim().toLowerCase());
         if (!user || !verifyPassword(password, user.password_hash)) {
           return sendJson(res, 401, { error: 'Invalid email or password.' });
         }
-        sendJson(res, 200, { id: user.id, name: user.name, email: user.email, role: user.role });
+        sendJson(res, 200, {
+          id: user.id,
+          name: user.name,
+          email: user.email,
+          mobile: user.mobile,
+          location: user.location,
+          role: user.role
+        });
       })
       .catch(err => sendJson(res, 400, { error: err.message }));
     return true;

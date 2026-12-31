@@ -59,6 +59,8 @@ function initDatabase() {
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       name TEXT NOT NULL,
       email TEXT UNIQUE NOT NULL,
+      mobile TEXT DEFAULT '',
+      location TEXT DEFAULT '',
       password_hash TEXT NOT NULL,
       role TEXT NOT NULL DEFAULT 'citizen',
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP
@@ -73,6 +75,15 @@ function initDatabase() {
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     );
   `);
+
+  // Safe migration for existing databases created before mobile/location columns
+  const userCols = db.prepare('PRAGMA table_info(users)').all().map(c => c.name);
+  if (!userCols.includes('mobile')) {
+    db.exec("ALTER TABLE users ADD COLUMN mobile TEXT DEFAULT ''");
+  }
+  if (!userCols.includes('location')) {
+    db.exec("ALTER TABLE users ADD COLUMN location TEXT DEFAULT ''");
+  }
 
   const categoryCount = db.prepare('SELECT COUNT(*) AS count FROM legal_categories').get().count;
   if (categoryCount === 0) {
