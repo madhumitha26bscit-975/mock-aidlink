@@ -74,6 +74,15 @@ function initDatabase() {
       used INTEGER DEFAULT 0,
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     );
+
+    CREATE TABLE IF NOT EXISTS legal_updates (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      title TEXT NOT NULL,
+      summary TEXT NOT NULL,
+      category TEXT NOT NULL,
+      priority TEXT NOT NULL DEFAULT 'Normal',
+      published_date TEXT NOT NULL
+    );
   `);
 
   // Safe migration for existing databases created before mobile/location columns
@@ -154,6 +163,21 @@ function initDatabase() {
       'Salary has been pending for two months after resignation with no response from HR.',
       'Pending'
     );
+  }
+  const updateCount = db.prepare('SELECT COUNT(*) AS count FROM legal_updates').get().count;
+  if (updateCount === 0) {
+    const insertUpdate = db.prepare(
+      'INSERT INTO legal_updates (title, summary, category, priority, published_date) VALUES (?, ?, ?, ?, ?)'
+    );
+    const updates = [
+      ['Free Legal Aid Camp — This Saturday', 'District Legal Services Authority is hosting a free walk-in legal consultation camp from 9 AM to 4 PM.', 'Event', 'High', '2026-12-28'],
+      ['Updated Online Consumer Complaint Portal', 'Citizens can now attach invoices and warranty PDFs directly while filing consumer grievances online.', 'Policy', 'Normal', '2026-12-20'],
+      ['24/7 Cyber Fraud Reporting Helpline Active', 'Report unauthorized UPI or card transactions immediately to improve fund recovery chances.', 'Alert', 'High', '2026-12-15'],
+      ['New Pro Bono Lawyers Joined Aidlink', 'Six additional advocates specializing in labor, housing, and women safety are now available for free advice.', 'Community', 'Normal', '2026-12-10']
+    ];
+    for (const u of updates) {
+      insertUpdate.run(...u);
+    }
   }
 }
 

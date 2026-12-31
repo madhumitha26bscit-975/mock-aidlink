@@ -94,6 +94,31 @@ function handleApi(req, res, urlObj) {
     return true;
   }
 
+  if (pathname === '/api/updates' && method === 'GET') {
+    const rows = db.prepare('SELECT * FROM legal_updates ORDER BY published_date DESC, id DESC').all();
+    sendJson(res, 200, rows);
+    return true;
+  }
+
+  if (pathname === '/api/dashboard' && method === 'GET') {
+    const stats = {
+      categories: db.prepare('SELECT COUNT(*) AS count FROM legal_categories').get().count,
+      resources: db.prepare('SELECT COUNT(*) AS count FROM legal_resources').get().count,
+      lawyers: db.prepare('SELECT COUNT(*) AS count FROM lawyers').get().count,
+      requests: db.prepare('SELECT COUNT(*) AS count FROM aid_requests').get().count
+    };
+    const awareness = db.prepare(`
+      SELECT r.id, r.title, r.summary, r.read_time, c.name AS category_name, c.icon AS category_icon
+      FROM legal_resources r
+      JOIN legal_categories c ON r.category_id = c.id
+      ORDER BY r.id ASC LIMIT 4
+    `).all();
+    const updates = db.prepare('SELECT * FROM legal_updates ORDER BY published_date DESC, id DESC LIMIT 4').all();
+    const recentRequests = db.prepare('SELECT id, full_name, category, urgency, status, created_at FROM aid_requests ORDER BY id DESC LIMIT 4').all();
+    sendJson(res, 200, { stats, awareness, updates, recentRequests });
+    return true;
+  }
+
   if (pathname === '/api/categories' && method === 'GET') {
     const rows = db.prepare('SELECT * FROM legal_categories ORDER BY id ASC').all();
     sendJson(res, 200, rows);
