@@ -50,7 +50,20 @@ function readBody(req) {
 }
 
 function hashPassword(password) {
-  return crypto.createHash('sha256').update(String(password)).digest('hex');
+  const salt = crypto.randomBytes(16).toString('hex');
+  const derived = crypto.scryptSync(String(password), salt, 64).toString('hex');
+  return `${salt}:${derived}`;
+}
+
+function verifyPassword(password, storedHash) {
+  if (!storedHash || !storedHash.includes(':')) {
+    return crypto.createHash('sha256').update(String(password)).digest('hex') === storedHash;
+  }
+  const [salt, key] = storedHash.split(':');
+  const derived = crypto.scryptSync(String(password), salt, 64);
+  const keyBuf = Buffer.from(key, 'hex');
+  if (derived.length !== keyBuf.length) return false;
+  return crypto.timingSafeEqual(derived, keyBuf);
 }
 
 function handleApi(req, res, urlObj) {
@@ -207,10 +220,67 @@ function handleApi(req, res, urlObj) {
         const user = db
           .prepare('SELECT id, name, email, role, password_hash FROM users WHERE email = ?')
           .get(email.trim().toLowerCase());
-        if (!user || user.password_hash !== hashPassword(password)) {
+        if (!user || !verifyPassword(password, user.password_hash)) {
           return sendJson(res, 401, { error: 'Invalid email or password.' });
         }
         sendJson(res, 200, { id: user.id, name: user.name, email: user.email, role: user.role });
+      })
+      .catch(err => sendJson(res, 400, { error: err.message }));
+    return true;
+  }
+
+  if (pathname === '/api/auth/forgot-password' && method === 'POST') {
+    readBody(req)
+      .then(body => {
+        const email = String(body.email || '').trim().toLowerCase();
+        if (!email) {
+          return sendJson(res, 400, { error: 'Please enter your registered email address.' });
+        }
+        const user = db.prepare('SELECT id, email FROM users WHERE email = ?').get(email);
+        if (!user) {
+          return sendJson(res, 404, { error: 'No account found with that email address.' });
+        }
+        const token = String(crypto.randomInt(100000, 999999));
+        const expiresAt = Date.now() + 15 * 60 * 1000;
+        db.prepare('INSERT INTO password_resets (email, token, expires_at) VALUES (?, ?, ?)').run(
+          email,
+          token,
+          expiresAt
+        );
+        sendJson(res, 200, {
+          message: 'A 6-digit password reset code has been generated (valid for 15 minutes).',
+          demo_reset_code: token
+        });
+      })
+      .catch(err => sendJson(res, 400, { error: err.message }));
+    return true;
+  }
+
+  if (pathname === '/api/auth/reset-password' && method === 'POST') {
+    readBody(req)
+      .then(body => {
+        const email = String(body.email || '').trim().toLowerCase();
+        const token = String(body.token || '').trim();
+        const newPassword = String(body.new_password || '');
+        if (!email || !token || newPassword.length < 6) {
+          return sendJson(res, 400, {
+            error: 'Email, 6-digit reset code, and new password (6+ chars) are required.'
+          });
+        }
+        const record = db
+          .prepare(
+            'SELECT * FROM password_resets WHERE email = ? AND token = ? AND used = 0 ORDER BY id DESC LIMIT 1'
+          )
+          .get(email, token);
+        if (!record || record.expires_at < Date.now()) {
+          return sendJson(res, 400, { error: 'Invalid or expired reset code.' });
+        }
+        db.prepare('UPDATE users SET password_hash = ? WHERE email = ?').run(
+          hashPassword(newPassword),
+          email
+        );
+        db.prepare('UPDATE password_resets SET used = 1 WHERE id = ?').run(record.id);
+        sendJson(res, 200, { message: 'Password reset successfully. You can now sign in.' });
       })
       .catch(err => sendJson(res, 400, { error: err.message }));
     return true;
