@@ -13,7 +13,7 @@ document.querySelectorAll('.admin-tab').forEach(btn => {
     document.querySelectorAll('.admin-tab').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     const target = btn.dataset.tab;
-    ['requests', 'resources', 'users'].forEach(t => {
+    ['requests', 'resources', 'users', 'activities'].forEach(t => {
       document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== target);
     });
   });
@@ -146,6 +146,29 @@ document.getElementById('addResourceForm').addEventListener('submit', async e =>
   }
 });
 
-Promise.all([loadCategories(), loadRequests(), loadResources(), loadUsers()]).catch(err =>
+async function loadOverview() {
+  const data = await api('/api/admin/overview');
+  document.getElementById('admUsers').textContent = data.stats.users;
+  document.getElementById('admResources').textContent = data.stats.resources;
+  document.getElementById('admRequests').textContent = data.stats.requests;
+  document.getElementById('admOrgs').textContent = data.stats.organisations;
+
+  const tbody = document.getElementById('adminActivitiesBody');
+  if (data.activities.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="5">No activities recorded yet.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = data.activities.map(a => `
+    <tr>
+      <td>#${a.id}</td>
+      <td><span class="status-pill status-Pending">${a.action}</span></td>
+      <td>${a.details}</td>
+      <td>${a.actor}</td>
+      <td>${a.created_at ? new Date(a.created_at + 'Z').toLocaleString() : 'Just now'}</td>
+    </tr>
+  `).join('');
+}
+
+Promise.all([loadOverview(), loadCategories(), loadRequests(), loadResources(), loadUsers()]).catch(err =>
   console.error('Admin console error:', err)
 );

@@ -62,8 +62,14 @@
 
   <section class="admin-hero">
     <div class="container">
-      <h1>Aidlink Management Console</h1>
-      <p style="color:var(--blue-100);">Manage registered users, legal awareness resources, and incoming assistance requests.</p>
+      <h1>Admin Dashboard</h1>
+      <p style="color:var(--blue-100);">Monitor application activities, manage users, legal resources, and assistance requests.</p>
+      <div class="stats-panel" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr));margin-top:22px;">
+        <div class="stat-card"><span class="stat-value" id="admUsers">--</span><span class="stat-label">Registered Users</span></div>
+        <div class="stat-card"><span class="stat-value" id="admResources">--</span><span class="stat-label">Legal Resources</span></div>
+        <div class="stat-card"><span class="stat-value" id="admRequests">--</span><span class="stat-label">Aid Requests</span></div>
+        <div class="stat-card"><span class="stat-value" id="admOrgs">--</span><span class="stat-label">Organisations</span></div>
+      </div>
     </div>
   </section>
 
@@ -73,6 +79,7 @@
         <button class="admin-tab active" data-tab="requests">Assistance Requests</button>
         <button class="admin-tab" data-tab="resources">Legal Resources</button>
         <button class="admin-tab" data-tab="users">Users</button>
+        <button class="admin-tab" data-tab="activities">Activities</button>
       </div>
 
       <!-- Requests Tab -->
@@ -151,6 +158,24 @@
               </tr>
             </thead>
             <tbody id="adminUsersBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Activities Tab -->
+      <section id="tab-activities" class="hidden">
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Action</th>
+                <th>Details</th>
+                <th>Actor</th>
+                <th>Time</th>
+              </tr>
+            </thead>
+            <tbody id="adminActivitiesBody"></tbody>
           </table>
         </div>
       </section>
