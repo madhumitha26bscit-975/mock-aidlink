@@ -97,3 +97,32 @@ CREATE TABLE IF NOT EXISTS aid_directory (
   email VARCHAR(190) NOT NULL,
   website VARCHAR(255) NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS admins (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(120) NOT NULL,
+  email VARCHAR(190) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  permissions VARCHAR(120) NOT NULL DEFAULT 'all',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS notifications (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NULL,
+  title VARCHAR(200) NOT NULL,
+  message TEXT NOT NULL,
+  type ENUM('request_update', 'announcement') NOT NULL DEFAULT 'announcement',
+  is_read TINYINT(1) DEFAULT 0,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS feedback (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(120) NOT NULL,
+  feedback_type ENUM('Review', 'Suggestion') NOT NULL DEFAULT 'Review',
+  rating INT NOT NULL DEFAULT 5,
+  message TEXT NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
