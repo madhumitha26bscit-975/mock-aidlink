@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Indian Laws &amp; Citizens' Rights — Aidlink</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .rights-hero {
+      background: linear-gradient(135deg, var(--blue-950) 0%, var(--blue-800) 65%, var(--blue-600) 100%);
+      color: var(--white);
+      padding: 52px 0;
+      text-align: center;
+    }
+    .rights-hero h1 {
+      font-size: 2.3rem;
+      margin-bottom: 12px;
+    }
+    .rights-hero p {
+      color: var(--blue-100);
+      max-width: 640px;
+      margin: 0 auto;
+    }
+    .topic-pills {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+    .topic-pill {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1.5px solid var(--blue-100);
+      background: var(--white);
+      color: var(--blue-900);
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .topic-pill:hover {
+      border-color: var(--blue-500);
+    }
+    .topic-pill.active {
+      background: var(--blue-600);
+      border-color: var(--blue-600);
+      color: var(--white);
+    }
+    .right-card .law-code {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--blue-600);
+      margin-top: 8px;
+      display: block;
+    }
+    .takeaway-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-left: 3px solid var(--blue-600);
+      background: var(--blue-50);
+      border-radius: 0 8px 8px 0;
+      font-size: 0.88rem;
+      color: var(--blue-900);
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-content">
+      <a href="index.html" class="brand">
+        <span class="brand-icon">⚖️</span>
+        <span>Aid<strong>link</strong></span>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="rights.html" class="active">Indian Laws</a>
+        <a href="index.html#lawyers">Lawyers</a>
+        <a href="index.html#request-aid">Request Aid</a>
+      </nav>
+      <div class="nav-actions">
+        <a href="login.html" class="btn btn-outline btn-sm">Sign In</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="rights-hero">
+    <div class="container">
+      <span class="badge">Legal Awareness</span>
+      <h1>Indian Laws &amp; Citizens' Rights in Simple Language</h1>
+      <p>No complex legal jargon—understand the constitutional protections and everyday laws that protect every citizen in India.</p>
+    </div>
+  </section>
+
+  <main class="section">
+    <div class="container">
+      <div class="toolbar">
+        <input type="text" id="rightsSearch" placeholder="Search laws (e.g. RTI, Article 21, Cyber, Consumer)..." />
+      </div>
+      <div class="topic-pills" id="topicPills"></div>
+      <div class="card-grid" id="rightsGrid"></div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p><strong>Aidlink</strong> — Legal Awareness &amp; Free Legal Aid Platform</p>
+      <p class="footer-note">Educational overview of Indian laws in plain language</p>
+    </div>
+  </footer>
+
+  <script src="rights.js"></script>
+</body>
+</html>
