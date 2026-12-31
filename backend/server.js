@@ -1,0 +1,259 @@
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const { db } = require('./db');
+
+const PORT = process.env.PORT || 3000;
+const FRONTEND_DIR = path.join(__dirname, '..', 'frontend');
+
+const MIME_TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.ico': 'image/x-icon'
+};
+
+function sendJson(res, statusCode, payload) {
+  res.writeHead(statusCode, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Methods': 'GET, POST, PATCH, DELETE, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type'
+  });
+  res.end(JSON.stringify(payload));
+}
+
+function readBody(req) {
+  return new Promise((resolve, reject) => {
+    let data = '';
+    req.on('data', chunk => {
+      data += chunk;
+      if (data.length > 1e6) {
+        reject(new Error('Payload too large'));
+      }
+    });
+    req.on('end', () => {
+      if (!data) return resolve({});
+      try {
+        resolve(JSON.parse(data));
+      } catch {
+        reject(new Error('Invalid JSON payload'));
+      }
+    });
+    req.on('error', reject);
+  });
+}
+
+function hashPassword(password) {
+  return crypto.createHash('sha256').update(String(password)).digest('hex');
+}
+
+function handleApi(req, res, urlObj) {
+  const pathname = urlObj.pathname;
+  const method = req.method;
+
+  if (method === 'OPTIONS') {
+    res.writeHead(204, {
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'GET, POST, PATCH, DELETE, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type'
+    });
+    res.end();
+    return true;
+  }
+
+  if (pathname === '/api/health' && method === 'GET') {
+    sendJson(res, 200, { status: 'ok', app: 'Aidlink', timestamp: new Date().toISOString() });
+    return true;
+  }
+
+  if (pathname === '/api/stats' && method === 'GET') {
+    const categories = db.prepare('SELECT COUNT(*) AS count FROM legal_categories').get().count;
+    const resources = db.prepare('SELECT COUNT(*) AS count FROM legal_resources').get().count;
+    const lawyers = db.prepare('SELECT COUNT(*) AS count FROM lawyers').get().count;
+    const requests = db.prepare('SELECT COUNT(*) AS count FROM aid_requests').get().count;
+    sendJson(res, 200, { categories, resources, lawyers, requests });
+    return true;
+  }
+
+  if (pathname === '/api/categories' && method === 'GET') {
+    const rows = db.prepare('SELECT * FROM legal_categories ORDER BY id ASC').all();
+    sendJson(res, 200, rows);
+    return true;
+  }
+
+  if (pathname === '/api/resources' && method === 'GET') {
+    const categorySlug = urlObj.searchParams.get('category');
+    const search = urlObj.searchParams.get('q');
+    let query = `
+      SELECT r.id, r.title, r.summary, r.content, r.read_time, r.created_at,
+             c.slug AS category_slug, c.name AS category_name, c.icon AS category_icon
+      FROM legal_resources r
+      JOIN legal_categories c ON r.category_id = c.id
+      WHERE 1=1
+    `;
+    const params = [];
+    if (categorySlug && categorySlug !== 'all') {
+      query += ' AND c.slug = ?';
+      params.push(categorySlug);
+    }
+    if (search) {
+      query += ' AND (r.title LIKE ? OR r.summary LIKE ? OR r.content LIKE ?)';
+      const pattern = `%${search}%`;
+      params.push(pattern, pattern, pattern);
+    }
+    query += ' ORDER BY r.id ASC';
+    const rows = db.prepare(query).all(...params);
+    sendJson(res, 200, rows);
+    return true;
+  }
+
+  if (pathname === '/api/lawyers' && method === 'GET') {
+    const spec = urlObj.searchParams.get('specialization');
+    let rows;
+    if (spec && spec !== 'all') {
+      rows = db.prepare('SELECT * FROM lawyers WHERE specialization = ? ORDER BY experience_years DESC').all(spec);
+    } else {
+      rows = db.prepare('SELECT * FROM lawyers ORDER BY experience_years DESC').all();
+    }
+    sendJson(res, 200, rows);
+    return true;
+  }
+
+  if (pathname === '/api/aid-requests' && method === 'GET') {
+    const rows = db.prepare('SELECT * FROM aid_requests ORDER BY created_at DESC, id DESC').all();
+    sendJson(res, 200, rows);
+    return true;
+  }
+
+  if (pathname === '/api/aid-requests' && method === 'POST') {
+    readBody(req)
+      .then(body => {
+        const { full_name, email, phone, category, urgency, description } = body;
+        if (!full_name || !email || !phone || !category || !description) {
+          return sendJson(res, 400, { error: 'All required fields must be filled out.' });
+        }
+        const stmt = db.prepare(`
+          INSERT INTO aid_requests (full_name, email, phone, category, urgency, description, status)
+          VALUES (?, ?, ?, ?, ?, ?, 'Pending')
+        `);
+        const info = stmt.run(
+          full_name.trim(),
+          email.trim(),
+          phone.trim(),
+          category.trim(),
+          urgency || 'Medium',
+          description.trim()
+        );
+        const created = db.prepare('SELECT * FROM aid_requests WHERE id = ?').get(info.lastInsertRowid);
+        sendJson(res, 201, created);
+      })
+      .catch(err => sendJson(res, 400, { error: err.message }));
+    return true;
+  }
+
+  const patchMatch = pathname.match(/^\/api\/aid-requests\/(\d+)$/);
+  if (patchMatch && method === 'PATCH') {
+    const id = Number(patchMatch[1]);
+    readBody(req)
+      .then(body => {
+        const allowed = ['Pending', 'In Review', 'Assigned', 'Resolved'];
+        if (!body.status || !allowed.includes(body.status)) {
+          return sendJson(res, 400, { error: 'Invalid status value.' });
+        }
+        const info = db.prepare('UPDATE aid_requests SET status = ? WHERE id = ?').run(body.status, id);
+        if (info.changes === 0) {
+          return sendJson(res, 404, { error: 'Aid request not found.' });
+        }
+        const updated = db.prepare('SELECT * FROM aid_requests WHERE id = ?').get(id);
+        sendJson(res, 200, updated);
+      })
+      .catch(err => sendJson(res, 400, { error: err.message }));
+    return true;
+  }
+
+  if (pathname === '/api/auth/register' && method === 'POST') {
+    readBody(req)
+      .then(body => {
+        const { name, email, password } = body;
+        if (!name || !email || !password || String(password).length < 6) {
+          return sendJson(res, 400, { error: 'Name, email, and password (6+ chars) are required.' });
+        }
+        try {
+          const info = db
+            .prepare('INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)')
+            .run(name.trim(), email.trim().toLowerCase(), hashPassword(password));
+          sendJson(res, 201, { id: info.lastInsertRowid, name: name.trim(), email: email.trim().toLowerCase(), role: 'citizen' });
+        } catch {
+          sendJson(res, 409, { error: 'An account with this email already exists.' });
+        }
+      })
+      .catch(err => sendJson(res, 400, { error: err.message }));
+    return true;
+  }
+
+  if (pathname === '/api/auth/login' && method === 'POST') {
+    readBody(req)
+      .then(body => {
+        const { email, password } = body;
+        if (!email || !password) {
+          return sendJson(res, 400, { error: 'Email and password are required.' });
+        }
+        const user = db
+          .prepare('SELECT id, name, email, role, password_hash FROM users WHERE email = ?')
+          .get(email.trim().toLowerCase());
+        if (!user || user.password_hash !== hashPassword(password)) {
+          return sendJson(res, 401, { error: 'Invalid email or password.' });
+        }
+        sendJson(res, 200, { id: user.id, name: user.name, email: user.email, role: user.role });
+      })
+      .catch(err => sendJson(res, 400, { error: err.message }));
+    return true;
+  }
+
+  return false;
+}
+
+function serveStatic(req, res, urlObj) {
+  let reqPath = urlObj.pathname === '/' ? '/index.html' : urlObj.pathname;
+  const safePath = path.normalize(reqPath).replace(/^(\.\.[/\\])+/, '');
+  const filePath = path.join(FRONTEND_DIR, safePath);
+
+  if (!filePath.startsWith(FRONTEND_DIR)) {
+    res.writeHead(403);
+    res.end('Forbidden');
+    return;
+  }
+
+  fs.readFile(filePath, (err, content) => {
+    if (err) {
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('Not Found');
+      return;
+    }
+    const ext = path.extname(filePath).toLowerCase();
+    res.writeHead(200, { 'Content-Type': MIME_TYPES[ext] || 'application/octet-stream' });
+    res.end(content);
+  });
+}
+
+const server = http.createServer((req, res) => {
+  const urlObj = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+  if (urlObj.pathname.startsWith('/api/')) {
+    const handled = handleApi(req, res, urlObj);
+    if (!handled) {
+      sendJson(res, 404, { error: 'API endpoint not found.' });
+    }
+    return;
+  }
+  serveStatic(req, res, urlObj);
+});
+
+server.listen(PORT, () => {
+  console.log(`Aidlink server running at http://localhost:${PORT}`);
+});
