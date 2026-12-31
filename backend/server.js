@@ -150,6 +150,17 @@ function handleApi(req, res, urlObj) {
     return true;
   }
 
+  const dirMatch = pathname.match(/^\/api\/directory\/(\d+)$/);
+  if (dirMatch && method === 'GET') {
+    const id = Number(dirMatch[1]);
+    const row = db.prepare('SELECT * FROM aid_directory WHERE id = ?').get(id);
+    if (!row) {
+      return sendJson(res, 404, { error: 'Organisation not found.' });
+    }
+    sendJson(res, 200, row);
+    return true;
+  }
+
   if (pathname === '/api/services/search' && method === 'GET') {
     const location = (urlObj.searchParams.get('location') || '').trim();
     const category = (urlObj.searchParams.get('category') || '').trim();

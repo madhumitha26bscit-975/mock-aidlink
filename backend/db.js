@@ -98,12 +98,22 @@ function initDatabase() {
       name TEXT NOT NULL,
       org_type TEXT NOT NULL,
       location TEXT NOT NULL,
+      address TEXT DEFAULT '',
       focus_area TEXT NOT NULL,
+      services TEXT DEFAULT '',
       phone TEXT NOT NULL,
       email TEXT NOT NULL,
       website TEXT NOT NULL
     );
   `);
+
+  const dirCols = db.prepare('PRAGMA table_info(aid_directory)').all().map(c => c.name);
+  if (!dirCols.includes('address')) {
+    db.exec("ALTER TABLE aid_directory ADD COLUMN address TEXT DEFAULT ''");
+  }
+  if (!dirCols.includes('services')) {
+    db.exec("ALTER TABLE aid_directory ADD COLUMN services TEXT DEFAULT ''");
+  }
 
   // Safe migration for existing databases created before mobile/location columns
   const userCols = db.prepare('PRAGMA table_info(users)').all().map(c => c.name);
@@ -236,6 +246,22 @@ function initDatabase() {
     for (const e of entries) {
       insertDir.run(...e);
     }
+  }
+
+  // Ensure address and services are populated for all directory entries
+  const orgDetails = [
+    ['National Legal Services Authority (NALSA)', '12/11, Jam Nagar House, Shahjahan Road, New Delhi - 110011', 'Free Legal Aid, Lok Adalat Mediation, Victim Compensation, Legal Awareness Camps'],
+    ['Tamil Nadu State Legal Services Authority', 'North Fort Road, High Court Campus, Chennai - 600104', 'Free Legal Representation, Pre-Litigation Mediation, Family Counselling, Legal Aid Clinics'],
+    ['District Legal Services Authority — Coimbatore', 'Combined Court Complex, Arts College Road, Coimbatore - 641018', 'Court Assistance, Dispute Mediation, Women & Senior Citizen Aid, Paralegal Support'],
+    ['Human Rights Law Network (HRLN)', '576, Masjid Road, Jangpura, New Delhi - 110014', 'Public Interest Litigation, Women Safety Advocacy, Labor Rights Support, Fact-Finding'],
+    ['Majlis Legal Centre', '2nd Floor, Building No. 4, Santacruz East, Mumbai - 400055', 'Domestic Violence Support, Free Legal Counsel, Court Accompaniment, Rights Training'],
+    ['Commonwealth Human Rights Initiative (CHRI)', '55A, Third Floor, Siddharth Chambers-1, Kalu Sarai, New Delhi - 110016', 'RTI Filing Help, Police Accountability Guidance, Prison Rights Aid, Legal Research'],
+    ['Bar Council of India', '21, Rouse Avenue Institutional Area, New Delhi - 110002', 'Advocate Enrollment Info, Disciplinary Complaints, Legal Education Standards'],
+    ['Vidhi Centre for Legal Policy', 'D-359, Defence Colony, New Delhi - 110024', 'Legal Policy Research, Legislative Drafting, Public Law Briefs, Citizen Law Guides']
+  ];
+  const updateDetail = db.prepare("UPDATE aid_directory SET address = ?, services = ? WHERE name = ? AND (address = '' OR address IS NULL)");
+  for (const [name, address, services] of orgDetails) {
+    updateDetail.run(address, services, name);
   }
 }
 
