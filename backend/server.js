@@ -122,12 +122,22 @@ function handleApi(req, res, urlObj) {
 
   if (pathname === '/api/directory' && method === 'GET') {
     const orgType = urlObj.searchParams.get('type');
+    const location = urlObj.searchParams.get('location');
+    const category = urlObj.searchParams.get('category');
     const q = urlObj.searchParams.get('q');
     let query = 'SELECT * FROM aid_directory WHERE 1=1';
     const params = [];
     if (orgType && orgType !== 'all') {
       query += ' AND org_type = ?';
       params.push(orgType);
+    }
+    if (location && location !== 'all') {
+      query += ' AND location LIKE ?';
+      params.push(`%${location}%`);
+    }
+    if (category && category !== 'all') {
+      query += ' AND focus_area LIKE ?';
+      params.push(`%${category}%`);
     }
     if (q) {
       query += ' AND (name LIKE ? OR location LIKE ? OR focus_area LIKE ?)';
@@ -137,6 +147,49 @@ function handleApi(req, res, urlObj) {
     query += ' ORDER BY id ASC';
     const rows = db.prepare(query).all(...params);
     sendJson(res, 200, rows);
+    return true;
+  }
+
+  if (pathname === '/api/services/search' && method === 'GET') {
+    const location = (urlObj.searchParams.get('location') || '').trim();
+    const category = (urlObj.searchParams.get('category') || '').trim();
+    const q = (urlObj.searchParams.get('q') || '').trim();
+
+    let dirQuery = 'SELECT * FROM aid_directory WHERE 1=1';
+    const dirParams = [];
+    if (location && location !== 'all') {
+      dirQuery += ' AND location LIKE ?';
+      dirParams.push(`%${location}%`);
+    }
+    if (category && category !== 'all') {
+      dirQuery += ' AND focus_area LIKE ?';
+      dirParams.push(`%${category}%`);
+    }
+    if (q) {
+      dirQuery += ' AND (name LIKE ? OR focus_area LIKE ? OR location LIKE ?)';
+      const p = `%${q}%`;
+      dirParams.push(p, p, p);
+    }
+
+    let lawQuery = 'SELECT * FROM lawyers WHERE 1=1';
+    const lawParams = [];
+    if (location && location !== 'all') {
+      lawQuery += ' AND location LIKE ?';
+      lawParams.push(`%${location}%`);
+    }
+    if (category && category !== 'all') {
+      lawQuery += ' AND specialization LIKE ?';
+      lawParams.push(`%${category}%`);
+    }
+    if (q) {
+      lawQuery += ' AND (name LIKE ? OR specialization LIKE ? OR location LIKE ?)';
+      const p = `%${q}%`;
+      lawParams.push(p, p, p);
+    }
+
+    const organisations = db.prepare(dirQuery + ' ORDER BY id ASC').all(...dirParams);
+    const lawyers = db.prepare(lawQuery + ' ORDER BY experience_years DESC').all(...lawParams);
+    sendJson(res, 200, { organisations, lawyers });
     return true;
   }
 
