@@ -255,6 +255,86 @@ function handleApi(req, res, urlObj) {
     return true;
   }
 
+  if (pathname === '/api/resources' && method === 'POST') {
+    readBody(req)
+      .then(body => {
+        const { category_id, title, summary, content, read_time } = body;
+        if (!category_id || !title || !summary || !content) {
+          return sendJson(res, 400, { error: 'category_id, title, summary, and content are required.' });
+        }
+        const info = db
+          .prepare('INSERT INTO legal_resources (category_id, title, summary, content, read_time) VALUES (?, ?, ?, ?, ?)')
+          .run(Number(category_id), title.trim(), summary.trim(), content.trim(), (read_time || '4 min read').trim());
+        const created = db.prepare('SELECT * FROM legal_resources WHERE id = ?').get(info.lastInsertRowid);
+        sendJson(res, 201, created);
+      })
+      .catch(err => sendJson(res, 400, { error: err.message }));
+    return true;
+  }
+
+  const resMatch = pathname.match(/^\/api\/resources\/(\d+)$/);
+  if (resMatch && method === 'PATCH') {
+    const id = Number(resMatch[1]);
+    readBody(req)
+      .then(body => {
+        const existing = db.prepare('SELECT * FROM legal_resources WHERE id = ?').get(id);
+        if (!existing) return sendJson(res, 404, { error: 'Legal resource not found.' });
+        db.prepare('UPDATE legal_resources SET title = ?, summary = ?, content = ?, read_time = ? WHERE id = ?').run(
+          (body.title ?? existing.title).trim(),
+          (body.summary ?? existing.summary).trim(),
+          (body.content ?? existing.content).trim(),
+          (body.read_time ?? existing.read_time).trim(),
+          id
+        );
+        sendJson(res, 200, db.prepare('SELECT * FROM legal_resources WHERE id = ?').get(id));
+      })
+      .catch(err => sendJson(res, 400, { error: err.message }));
+    return true;
+  }
+
+  if (resMatch && method === 'DELETE') {
+    const id = Number(resMatch[1]);
+    const info = db.prepare('DELETE FROM legal_resources WHERE id = ?').run(id);
+    if (info.changes === 0) return sendJson(res, 404, { error: 'Legal resource not found.' });
+    sendJson(res, 200, { deleted: true, id });
+    return true;
+  }
+
+  if (pathname === '/api/users' && method === 'GET') {
+    const rows = db.prepare('SELECT id, name, email, mobile, location, role, created_at FROM users ORDER BY id DESC').all();
+    sendJson(res, 200, rows);
+    return true;
+  }
+
+  const userMatch = pathname.match(/^\/api\/users\/(\d+)$/);
+  if (userMatch && method === 'PATCH') {
+    const id = Number(userMatch[1]);
+    readBody(req)
+      .then(body => {
+        const existing = db.prepare('SELECT id, name, email, mobile, location, role FROM users WHERE id = ?').get(id);
+        if (!existing) return sendJson(res, 404, { error: 'User not found.' });
+        const allowedRoles = ['citizen', 'lawyer', 'admin'];
+        const role = body.role && allowedRoles.includes(body.role) ? body.role : existing.role;
+        db.prepare('UPDATE users SET role = ?, mobile = ?, location = ? WHERE id = ?').run(
+          role,
+          (body.mobile ?? existing.mobile ?? '').trim(),
+          (body.location ?? existing.location ?? '').trim(),
+          id
+        );
+        sendJson(res, 200, db.prepare('SELECT id, name, email, mobile, location, role, created_at FROM users WHERE id = ?').get(id));
+      })
+      .catch(err => sendJson(res, 400, { error: err.message }));
+    return true;
+  }
+
+  if (userMatch && method === 'DELETE') {
+    const id = Number(userMatch[1]);
+    const info = db.prepare('DELETE FROM users WHERE id = ?').run(id);
+    if (info.changes === 0) return sendJson(res, 404, { error: 'User not found.' });
+    sendJson(res, 200, { deleted: true, id });
+    return true;
+  }
+
   if (pathname === '/api/lawyers' && method === 'GET') {
     const spec = urlObj.searchParams.get('specialization');
     let rows;
@@ -316,6 +396,16 @@ function handleApi(req, res, urlObj) {
         sendJson(res, 200, updated);
       })
       .catch(err => sendJson(res, 400, { error: err.message }));
+    return true;
+  }
+
+  if (patchMatch && method === 'DELETE') {
+    const id = Number(patchMatch[1]);
+    const info = db.prepare('DELETE FROM aid_requests WHERE id = ?').run(id);
+    if (info.changes === 0) {
+      return sendJson(res, 404, { error: 'Aid request not found.' });
+    }
+    sendJson(res, 200, { deleted: true, id });
     return true;
   }
 
