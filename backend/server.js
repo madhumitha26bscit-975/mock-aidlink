@@ -173,6 +173,69 @@ function handleApi(req, res, urlObj) {
     return true;
   }
 
+  if (pathname === '/api/directory' && method === 'POST') {
+    readBody(req)
+      .then(body => {
+        const { name, org_type, location, address, focus_area, services, phone, email, website } = body;
+        if (!name || !org_type || !location || !focus_area || !phone || !email) {
+          return sendJson(res, 400, { error: 'Name, type, location, focus area, phone, and email are required.' });
+        }
+        const info = db
+          .prepare(
+            'INSERT INTO aid_directory (name, org_type, location, address, focus_area, services, phone, email, website) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
+          )
+          .run(
+            name.trim(),
+            org_type.trim(),
+            location.trim(),
+            (address || '').trim(),
+            focus_area.trim(),
+            (services || '').trim(),
+            phone.trim(),
+            email.trim(),
+            (website || '').trim()
+          );
+        const created = db.prepare('SELECT * FROM aid_directory WHERE id = ?').get(info.lastInsertRowid);
+        sendJson(res, 201, created);
+      })
+      .catch(err => sendJson(res, 400, { error: err.message }));
+    return true;
+  }
+
+  if (dirMatch && method === 'PATCH') {
+    const id = Number(dirMatch[1]);
+    readBody(req)
+      .then(body => {
+        const existing = db.prepare('SELECT * FROM aid_directory WHERE id = ?').get(id);
+        if (!existing) return sendJson(res, 404, { error: 'Organisation not found.' });
+        db.prepare(
+          'UPDATE aid_directory SET name = ?, org_type = ?, location = ?, address = ?, focus_area = ?, services = ?, phone = ?, email = ?, website = ? WHERE id = ?'
+        ).run(
+          (body.name ?? existing.name).trim(),
+          (body.org_type ?? existing.org_type).trim(),
+          (body.location ?? existing.location).trim(),
+          (body.address ?? existing.address ?? '').trim(),
+          (body.focus_area ?? existing.focus_area).trim(),
+          (body.services ?? existing.services ?? '').trim(),
+          (body.phone ?? existing.phone).trim(),
+          (body.email ?? existing.email).trim(),
+          (body.website ?? existing.website ?? '').trim(),
+          id
+        );
+        sendJson(res, 200, db.prepare('SELECT * FROM aid_directory WHERE id = ?').get(id));
+      })
+      .catch(err => sendJson(res, 400, { error: err.message }));
+    return true;
+  }
+
+  if (dirMatch && method === 'DELETE') {
+    const id = Number(dirMatch[1]);
+    const info = db.prepare('DELETE FROM aid_directory WHERE id = ?').run(id);
+    if (info.changes === 0) return sendJson(res, 404, { error: 'Organisation not found.' });
+    sendJson(res, 200, { deleted: true, id });
+    return true;
+  }
+
   if (pathname === '/api/services/search' && method === 'GET') {
     const location = (urlObj.searchParams.get('location') || '').trim();
     const category = (urlObj.searchParams.get('category') || '').trim();
