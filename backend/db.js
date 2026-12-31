@@ -113,6 +113,15 @@ function initDatabase() {
       actor TEXT NOT NULL DEFAULT 'System',
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     );
+
+    CREATE TABLE IF NOT EXISTS feedback (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      feedback_type TEXT NOT NULL DEFAULT 'Review',
+      rating INTEGER NOT NULL DEFAULT 5,
+      message TEXT NOT NULL,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
   `);
 
   const dirCols = db.prepare('PRAGMA table_info(aid_directory)').all().map(c => c.name);

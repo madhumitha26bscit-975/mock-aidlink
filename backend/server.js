@@ -112,6 +112,29 @@ function handleApi(req, res, urlObj) {
     return true;
   }
 
+  if (pathname === '/api/feedback' && method === 'GET') {
+    const rows = db.prepare('SELECT * FROM feedback ORDER BY id DESC LIMIT 30').all();
+    sendJson(res, 200, rows);
+    return true;
+  }
+
+  if (pathname === '/api/feedback' && method === 'POST') {
+    readBody(req)
+      .then(body => {
+        const { name, feedback_type, rating, message } = body;
+        if (!name || !message) {
+          return sendJson(res, 400, { error: 'Name and message are required.' });
+        }
+        const safeRating = Math.min(5, Math.max(1, Number(rating) || 5));
+        const info = db
+          .prepare('INSERT INTO feedback (name, feedback_type, rating, message) VALUES (?, ?, ?, ?)')
+          .run(name.trim(), (feedback_type || 'Review').trim(), safeRating, message.trim());
+        sendJson(res, 201, db.prepare('SELECT * FROM feedback WHERE id = ?').get(info.lastInsertRowid));
+      })
+      .catch(err => sendJson(res, 400, { error: err.message }));
+    return true;
+  }
+
   if (pathname === '/api/notifications' && method === 'GET') {
     const announcements = db.prepare('SELECT id, title, summary, category, priority, published_date FROM legal_updates ORDER BY id DESC LIMIT 10').all()
       .map(u => ({

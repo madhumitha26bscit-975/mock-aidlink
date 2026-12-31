@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Feedback &amp; Reviews — Aidlink</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-content">
+      <a href="index.html" class="brand"><span class="brand-icon">⚖️</span><span>Aid<strong>link</strong></span></a>
+      <nav class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="directory.html">Directory</a>
+        <a href="feedback.html" class="active">Feedback</a>
+      </nav>
+      <div class="nav-actions">
+        <a href="login.html" class="btn btn-outline btn-sm">Sign In</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container split-layout">
+      <div>
+        <h2>Share Your Feedback</h2>
+        <p>Help us improve Aidlink by submitting reviews and suggestions about our legal awareness guides and services.</p>
+        <div id="feedbackList" style="margin-top:24px;display:grid;gap:14px;"></div>
+      </div>
+
+      <form id="feedbackForm" class="card form-card">
+        <h3 style="margin-top:0;">Submit Review or Suggestion</h3>
+        <div class="form-group">
+          <label for="fbName">Your Name *</label>
+          <input id="fbName" required placeholder="Enter your name" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="fbType">Type</label>
+            <select id="fbType">
+              <option value="Review">Review</option>
+              <option value="Suggestion">Suggestion</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="fbRating">Rating</label>
+            <select id="fbRating">
+              <option value="5">★★★★★ (5)</option>
+              <option value="4">★★★★☆ (4)</option>
+              <option value="3">★★★☆☆ (3)</option>
+              <option value="2">★★☆☆☆ (2)</option>
+              <option value="1">★☆☆☆☆ (1)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="fbMessage">Your Message *</label>
+          <textarea id="fbMessage" rows="4" required placeholder="Share your experience or suggestion..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Submit Feedback</button>
+        <div id="fbStatus" class="feedback"></div>
+      </form>
+    </div>
+  </main>
+
+  <script>
+    async function loadFeedback() {
+      const rows = await fetch('/api/feedback').then(r => r.json());
+      const el = document.getElementById('feedbackList');
+      if (rows.length === 0) {
+        el.innerHTML = '<div class="card"><p>Be the first to leave a review or suggestion!</p></div>';
+        return;
+      }
+      el.innerHTML = rows.map(f => `
+        <article class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="card-tag">${f.feedback_type}</span>
+            <span style="color:var(--blue-600);font-weight:700;">${'★'.repeat(f.rating)}${'☆'.repeat(5 - f.rating)}</span>
+          </div>
+          <h3>${f.name}</h3>
+          <p>${f.message}</p>
+        </article>
+      `).join('');
+    }
+
+    document.getElementById('feedbackForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const status = document.getElementById('fbStatus');
+      try {
+        const res = await fetch('/api/feedback', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: document.getElementById('fbName').value.trim(),
+            feedback_type: document.getElementById('fbType').value,
+            rating: Number(document.getElementById('fbRating').value),
+            message: document.getElementById('fbMessage').value.trim()
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Submission failed');
+        status.className = 'feedback success';
+        status.textContent = 'Thank you for your feedback!';
+        e.target.reset();
+        loadFeedback();
+      } catch (err) {
+        status.className = 'feedback error';
+        status.textContent = err.message;
+      }
+    });
+
+    loadFeedback();
+  </script>
+</body>
+</html>
