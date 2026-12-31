@@ -13,7 +13,8 @@
         <span class="brand-icon">⚖️</span>
         <span>Aid<strong>link</strong></span>
       </a>
-      <nav class="nav-links">
+      <nav class="nav-links" id="navLinks">
+        <a href="#home" class="active">Home</a>
         <a href="#awareness">Legal Awareness</a>
         <a href="#lawyers">Find a Lawyer</a>
         <a href="#request-aid">Request Aid</a>
@@ -21,6 +22,7 @@
       </nav>
       <div class="nav-actions">
         <button id="authBtn" class="btn btn-outline btn-sm">Sign In</button>
+        <button id="menuToggle" class="menu-toggle" aria-label="Toggle navigation">☰</button>
       </div>
     </div>
   </header>
@@ -173,6 +175,8 @@
       <p class="footer-note">Built with Node.js, SQLite &amp; Vanilla JS</p>
     </div>
   </footer>
+
+  <button id="backToTop" class="back-to-top" aria-label="Back to top">↑</button>
 
   <!-- Article Modal -->
   <div id="articleModal" class="modal hidden" role="dialog" aria-modal="true">

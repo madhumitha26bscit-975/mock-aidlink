@@ -247,6 +247,44 @@ window.addEventListener('click', e => {
   if (e.target.id === 'authModal') document.getElementById('authModal').classList.add('hidden');
 });
 
+// Easy Navigation: mobile menu, active scroll link, navbar shadow, back-to-top
+const navbar = document.querySelector('.navbar');
+const menuToggle = document.getElementById('menuToggle');
+const navLinks = document.getElementById('navLinks');
+const backToTop = document.getElementById('backToTop');
+const navAnchors = navLinks.querySelectorAll('a');
+const sections = document.querySelectorAll('main section[id]');
+
+menuToggle.addEventListener('click', () => {
+  navLinks.classList.toggle('open');
+});
+
+navAnchors.forEach(anchor => {
+  anchor.addEventListener('click', () => {
+    navLinks.classList.remove('open');
+  });
+});
+
+backToTop.addEventListener('click', () => {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+window.addEventListener('scroll', () => {
+  const y = window.scrollY;
+  navbar.classList.toggle('scrolled', y > 10);
+  backToTop.classList.toggle('visible', y > 350);
+
+  let currentId = 'home';
+  sections.forEach(section => {
+    if (y >= section.offsetTop - 120) {
+      currentId = section.id;
+    }
+  });
+  navAnchors.forEach(a => {
+    a.classList.toggle('active', a.getAttribute('href') === `#${currentId}`);
+  });
+});
+
 async function init() {
   await Promise.all([loadStats(), loadCategories(), loadResources(), loadLawyers(), loadRequests()]);
 }
