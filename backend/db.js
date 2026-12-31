@@ -83,6 +83,15 @@ function initDatabase() {
       priority TEXT NOT NULL DEFAULT 'Normal',
       published_date TEXT NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS indian_rights (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      law_name TEXT NOT NULL,
+      topic TEXT NOT NULL,
+      simple_title TEXT NOT NULL,
+      plain_explanation TEXT NOT NULL,
+      key_takeaway TEXT NOT NULL
+    );
   `);
 
   // Safe migration for existing databases created before mobile/location columns
@@ -177,6 +186,25 @@ function initDatabase() {
     ];
     for (const u of updates) {
       insertUpdate.run(...u);
+    }
+  }
+  const rightsCount = db.prepare('SELECT COUNT(*) AS count FROM indian_rights').get().count;
+  if (rightsCount === 0) {
+    const insertRight = db.prepare(
+      'INSERT INTO indian_rights (law_name, topic, simple_title, plain_explanation, key_takeaway) VALUES (?, ?, ?, ?, ?)'
+    );
+    const rights = [
+      ['Article 14 — Constitution of India', 'Equality', 'Right to Equality', 'Every person in India is equal before the law. The government cannot treat you unfairly because of your religion, caste, gender, or place of birth.', 'Laws apply equally to everyone—rich or poor, citizen or leader.'],
+      ['Article 19 — Constitution of India', 'Freedom', 'Right to Freedom', 'Citizens have the right to express their opinions, meet peacefully without arms, form associations, move freely across India, and choose any lawful job.', 'You can speak freely and work anywhere in India within reasonable legal limits.'],
+      ['Article 21 — Constitution of India', 'Life & Liberty', 'Right to Life and Dignity', 'No one can take away your life or personal freedom except through a fair legal process. Courts also recognize clean air, privacy, and education as part of this right.', 'You have the right to live safely, privately, and with dignity.'],
+      ['Article 39A — Constitution of India', 'Legal Aid', 'Right to Free Legal Aid', 'The State must ensure that justice is never denied due to poverty. Eligible citizens—including women, children, and low-income workers—can get a free lawyer.', 'Visit your District Legal Services Authority (DLSA) for free legal help.'],
+      ['Right to Information (RTI) Act, 2005', 'Transparency', 'Right to Ask the Government Questions', 'Any Indian citizen can request official information or records from a government office for a nominal fee, and the office must reply within 30 days.', 'Hold public offices accountable by filing an RTI online or by post.'],
+      ['Consumer Protection Act, 2019', 'Consumer', 'Protection Against Bad Products & Scams', 'If you buy a defective product or face unfair charges, you can claim a refund, replacement, or compensation through Consumer Commissions.', 'Always keep bills, receipts, and warranty cards as proof.'],
+      ['POSH Act, 2013', 'Women Safety', 'Safe Workplace for Women', 'Every workplace with 10 or more employees must have an Internal Complaints Committee (ICC) to handle sexual harassment complaints confidentially.', 'Harassment at work is illegal—you have the right to report it safely.'],
+      ['Information Technology Act, 2000', 'Cyber Law', 'Protection Against Online Crime', 'Hacking, identity theft, online fraud, and sharing private images without consent are punishable crimes under Indian cyber law.', 'Call 1930 immediately if you experience online financial fraud.']
+    ];
+    for (const r of rights) {
+      insertRight.run(...r);
     }
   }
 }

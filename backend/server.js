@@ -100,6 +100,26 @@ function handleApi(req, res, urlObj) {
     return true;
   }
 
+  if (pathname === '/api/indian-rights' && method === 'GET') {
+    const topic = urlObj.searchParams.get('topic');
+    const q = urlObj.searchParams.get('q');
+    let query = 'SELECT * FROM indian_rights WHERE 1=1';
+    const params = [];
+    if (topic && topic !== 'all') {
+      query += ' AND topic = ?';
+      params.push(topic);
+    }
+    if (q) {
+      query += ' AND (law_name LIKE ? OR simple_title LIKE ? OR plain_explanation LIKE ?)';
+      const pattern = `%${q}%`;
+      params.push(pattern, pattern, pattern);
+    }
+    query += ' ORDER BY id ASC';
+    const rows = db.prepare(query).all(...params);
+    sendJson(res, 200, rows);
+    return true;
+  }
+
   if (pathname === '/api/dashboard' && method === 'GET') {
     const stats = {
       categories: db.prepare('SELECT COUNT(*) AS count FROM legal_categories').get().count,
