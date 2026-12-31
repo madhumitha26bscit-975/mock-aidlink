@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Request Legal Assistance — Aidlink</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .req-hero {
+      background: linear-gradient(135deg, var(--blue-950) 0%, var(--blue-800) 65%, var(--blue-600) 100%);
+      color: var(--white);
+      padding: 48px 0;
+      text-align: center;
+    }
+    .req-hero h1 { font-size: 2.2rem; margin-bottom: 10px; }
+    .req-hero p { color: var(--blue-100); max-width: 600px; margin: 0 auto; }
+    .receipt-box {
+      background: var(--blue-50);
+      border: 1.5px solid var(--blue-500);
+      border-radius: var(--radius);
+      padding: 24px;
+      text-align: center;
+      margin-top: 20px;
+    }
+    .receipt-id {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--blue-700);
+      margin: 8px 0;
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-content">
+      <a href="index.html" class="brand">
+        <span class="brand-icon">⚖️</span>
+        <span>Aid<strong>link</strong></span>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="rights.html">Indian Laws</a>
+        <a href="directory.html">Directory</a>
+        <a href="request-aid.html" class="active">Request Aid</a>
+      </nav>
+      <div class="nav-actions">
+        <a href="login.html" class="btn btn-outline btn-sm">Sign In</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="req-hero">
+    <div class="container">
+      <span class="badge">100% Confidential</span>
+      <h1>Submit a Legal Assistance Request</h1>
+      <p>Tell us about your legal problem in simple words. Our coordinators review every submission and connect you with free legal support.</p>
+    </div>
+  </section>
+
+  <main class="section">
+    <div class="container" style="max-width:740px;">
+      <form id="dedicatedAidForm" class="card form-card">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="reqName">Full Name *</label>
+            <input id="reqName" required placeholder="Enter your full name" />
+          </div>
+          <div class="form-group">
+            <label for="reqEmail">Email Address *</label>
+            <input id="reqEmail" type="email" required placeholder="you@example.com" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="reqPhone">Phone Number *</label>
+            <input id="reqPhone" type="tel" required placeholder="+91-98000-00000" />
+          </div>
+          <div class="form-group">
+            <label for="reqUrgency">Urgency Level *</label>
+            <select id="reqUrgency" required>
+              <option value="Low">Low — General advice</option>
+              <option value="Medium" selected>Medium — Ongoing issue</option>
+              <option value="High">High — Immediate legal help needed</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="reqCategory">Legal Category *</label>
+          <select id="reqCategory" required></select>
+        </div>
+        <div class="form-group">
+          <label for="reqDescription">Describe Your Legal Problem *</label>
+          <textarea id="reqDescription" rows="5" required placeholder="Explain what happened, when it started, and what kind of help you need..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Submit Legal Aid Request</button>
+        <div id="reqFeedback" class="feedback"></div>
+      </form>
+
+      <div id="receiptBox" class="receipt-box hidden">
+        <span class="card-tag">Submitted Successfully</span>
+        <div class="receipt-id" id="receiptId">#0</div>
+        <p style="color:var(--slate-700);margin-bottom:16px;">Save this reference ID to track your legal assistance request. Our team will reach out shortly.</p>
+        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+          <a href="dashboard.html" class="btn btn-primary btn-sm">Go to Dashboard</a>
+          <a href="index.html#tracker" class="btn btn-outline btn-sm">View Case Tracker</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p><strong>Aidlink</strong> — Legal Awareness &amp; Free Legal Aid Platform</p>
+      <p class="footer-note">Confidential Legal Assistance Portal</p>
+    </div>
+  </footer>
+
+  <script src="request-aid.js"></script>
+</body>
+</html>
